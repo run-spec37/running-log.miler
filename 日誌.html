@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>練習日誌</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12161d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="練習日誌">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #12161d;
+    --surface: #1b212b;
+    --surface-2: #232b37;
+    --text: #eef1f5;
+    --text-dim: #8b93a3;
+    --accent: #c9f31d;
+    --accent-text: #12161d;
+    --danger: #ff5d5d;
+    --border: #2a3341;
+    --z1: #4fc3a1;
+    --z2: #8bc34a;
+    --z3: #c9f31d;
+    --z4: #ff9f45;
+    --z5: #ff5d5d;
+    --rest: #8a94a6;
+    --race: #ffd54f;
+    --cross: #7b93ff;
+    --customcat: #c792ea;
+    --aux: #64d9e8;
+    --m-blue: #4a90e2;
+    --m-green: #4caf50;
+    --m-yellowgreen: #b5c62e;
+    --m-yellow: #ffd400;
+    --m-orange: #ff8f2e;
+    --m-red: #ff5252;
+    --m-gold: #ffd54f;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { max-width: 480px; margin: 0 auto; padding: 20px 14px 90px; }
+
+  .tab-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    z-index: 15;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 0;
+    border-radius: 12px;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: transparent;
+  }
+
+  .ratio-bar {
+    display: flex;
+    height: 22px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: var(--surface-2);
+  }
+  .ratio-bar .seg { height: 100%; }
+  .ratio-legend { display: flex; flex-direction: column; gap: 10px; }
+  .ratio-legend .row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .ratio-legend .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .ratio-legend .name { flex: 1; color: var(--text); }
+  .ratio-legend .pct { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ratio-legend .km { color: var(--text-dim); font-size: 12px; width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  header { margin-bottom: 20px; }
+  header .eyebrow { font-size: 12px; color: var(--text-dim); letter-spacing: 0.04em; }
+  header h1 { font-size: 22px; margin: 4px 0 0; font-weight: 700; }
+
+  .dash {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .dash-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 10px;
+  }
+  .dash-card .label { font-size: 11px; color: var(--text-dim); }
+  .dash-card .num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-card .num span { font-size: 12px; font-weight: 500; color: var(--text-dim); margin-left: 2px; }
+  .dash-card .sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  section.block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .month-nav button {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+  .month-nav .label { font-size: 15px; font-weight: 700; }
+
+  .day-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-row.today { background: rgba(201,243,29,0.06); border-radius: 8px; }
+  .day-row.empty .menu-chip { visibility: hidden; }
+  .day-row .date-col {
+    flex: none;
+    width: 52px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.3;
+  }
+  .day-row.today .date-col { color: var(--accent); font-weight: 700; }
+  .day-row .date-col .dow { font-size: 11px; }
+  .day-row .train-col {
+    flex: 7;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .day-row .cond-col {
+    flex: 3;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+    cursor: pointer;
+  }
+  .col-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .col-header .date-col { width: 52px; flex: none; }
+  .col-header .train-col { flex: 7; }
+  .col-header .cond-col { flex: 3; border-left: 1px solid var(--border); padding-left: 8px; }
+  .day-row .mid-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .menu-chip {
+    flex: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--accent-text);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .day-row .comment-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .day-row .right-col {
+    flex: none;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 44px;
+  }
+  .day-row .right-col .rpe {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .day-row .placeholder { color: var(--text-dim); font-size: 12px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .field input[type="text"],
+  .field input[type="time"],
+  .field input[type="date"],
+  .field input[type="number"],
+  .field textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 200px; font-size: 16px; line-height: 1.5; }
+  .field.hidden { display: none; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .menu-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 2px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .menu-btn.selected { border-color: transparent; color: var(--accent-text); }
+
+  .rpe-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .rpe-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .rpe-btn.selected { border-color: transparent; color: var(--accent-text); }
+  .rpe-hint { margin-top: 8px; font-size: 12px; color: var(--text-dim); text-align: center; min-height: 16px; }
+
+  .scale-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .scale-btn.selected { border-color: transparent; color: var(--accent-text); }
+
+  .pain-row { display:flex; gap:8px; align-items:flex-end; margin-bottom:10px; }
+  .pain-row .del-btn {
+    background: none; border: none; color: var(--text-dim);
+    font-size: 18px; padding: 0 4px 10px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .btn-danger-outline {
+    width: 100%;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .fab {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 448px;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 14px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .sheet-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: flex-end;
+    z-index: 30;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: var(--bg);
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+  }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sheet-head h3 { margin: 0; font-size: 16px; }
+  .sheet-head button { background: none; border: none; color: var(--text-dim); font-size: 14px; }
+
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; z-index: 40; opacity: 0; transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .detail-box { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
+  .detail-box summary { padding: 12px 0; font-size: 13px; font-weight: 700; color: var(--text-dim); }
+  .detail-box[open] summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  #journalSearch { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; }
+  .j-item { cursor: pointer; padding: 12px 14px; }
+  .j-head { display: flex; align-items: center; gap: 8px; }
+  .j-date { font-size: 13px; font-weight: 700; }
+  .j-meta { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .j-text { white-space: pre-wrap; word-break: break-word; line-height: 1.6; font-size: 14px; margin-top: 8px; }
+  .sel { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; }
+  .day-row.cycle-start { border-top: 2px solid var(--text-dim); }
+  #planBanner { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; font-family: inherit; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div class="eyebrow">TRAINING LOG</div>
+        <h1>練習日誌</h1>
+      </div>
+      <button id="profileButton" style="background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
+        <span>👤</span><span id="profileNameLabel">自分</span>
+      </button>
+    </div>
+  </header>
+  <button type="button" id="planBanner"></button>
+
+  <div class="month-nav" id="monthNav">
+    <button id="prevMonth" aria-label="前の月">‹</button>
+    <div class="label" id="monthLabel">2026年9月</div>
+    <button id="nextMonth" aria-label="次の月">›</button>
+  </div>
+
+  <div id="calendarView">
+    <section class="block">
+      <div class="col-header">
+        <div class="date-col"></div>
+        <div class="train-col">練習</div>
+        <div class="cond-col">コンディション</div>
+      </div>
+      <div id="calendar"></div>
+    </section>
+  </div>
+
+  <div id="dataView" style="display:none;">
+    <section class="block">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-size:14px; font-weight:700; color:var(--text-dim);">月のまとめ</div>
+        <button type="button" id="monthReviewBtn" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 10px; font-size:12px;">月の振り返りを書く</button>
+      </div>
+      <div id="monthSummary"></div>
+    </section>
+    <div class="dash">
+      <div class="dash-card">
+        <div class="label">過去7日間</div>
+        <div class="num" id="sum7">0<span>km</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="label">過去30日間</div>
+        <div class="num" id="sum30">0<span>km</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="label">ACWR</div>
+        <div class="num" id="acwr">-</div>
+        <div class="sub" id="acwrSub">&nbsp;</div>
+      </div>
+      <div class="dash-card">
+        <div class="label">過去7日間の運動時間</div>
+        <div class="num" id="time7">0<span>分</span></div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-size:14px; font-weight:700; color:var(--text-dim);">強度割合（<span id="colorRatioMonthLabel"></span>・Run）</div>
+        <select id="ratioMetricSelect" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 8px; font-size:12px; font-family:inherit;">
+          <option value="distance">距離</option>
+          <option value="frequency">頻度</option>
+          <option value="time">時間</option>
+        </select>
+      </div>
+      <div id="colorRatioChart"></div>
+    </section>
+
+    <section class="block">
+      <div style="font-size:14px; font-weight:700; color:var(--text-dim); margin-bottom:12px;">目標</div>
+      <div class="field">
+        <label>長期目標</label>
+        <textarea id="goalLongTerm" placeholder="例：来年の県大会で自己ベスト更新" style="min-height:80px; font-size:17px;"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>短期目標</label>
+        <textarea id="goalShortTerm" placeholder="例：来月までに5000mのペースを上げる" style="min-height:80px; font-size:17px;"></textarea>
+      </div>
+    </section>
+
+    <section class="block">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;"><div style="font-size:14px; font-weight:700; color:var(--text-dim);">PB / SB</div><select id="sbSeasonSelect" class="sel" style="width:auto; padding:6px 8px; font-size:12px;"></select></div>
+      <div id="pbTable"></div>
+    </section>
+    <section class="block">
+      <div style="font-size:14px; font-weight:700; color:var(--text-dim); margin-bottom:12px;">ウエイト（種目別ベスト）</div>
+      <div id="liftSummary"></div>
+    </section>
+    <section class="block">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-size:14px; font-weight:700; color:var(--text-dim);">サイクル別（直近6回・タップで振り返り）</div>
+        <button type="button" id="openPlanBtn2" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 10px; font-size:12px;">期分け・サイクル設定</button>
+      </div>
+      <div id="cycleSummary"></div>
+    </section>
+  </div>
+  <div id="journalView" style="display:none;">
+    <section class="block">
+      <input type="search" id="journalSearch" placeholder="キーワード検索（コメント・メニュー・場所など）">
+      <div id="journalCount" style="font-size:12px; color:var(--text-dim); margin-top:8px;"></div>
+    </section>
+    <div id="journalList"></div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tabCalendarBtn">カレンダー</button>
+  <button class="tab-btn" id="tabDataBtn">データ</button>
+  <button class="tab-btn" id="tabJournalBtn">日誌</button>
+</div>
+
+<div class="sheet-backdrop" id="backdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">記録を追加</h3>
+      <button id="closeSheet">閉じる</button>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;">
+        <input type="checkbox" id="fPlanned" style="width:18px; height:18px; accent-color:var(--accent);">
+        <span>予定として保存（まだやっていない）</span>
+      </label>
+      <div id="planSnapHint" style="display:none; font-size:12px; color:var(--text-dim); margin-top:6px;"></div>
+    </div>
+
+    <div class="field">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>日付</label>
+          <input type="date" id="fDate">
+        </div>
+        <div style="flex:1;">
+          <label>時間帯</label>
+          <select id="fTimeOfDay" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="">なし</option>
+            <option value="朝練">朝練</option>
+            <option value="午前練">午前練</option>
+            <option value="午後練">午後練</option>
+            <option value="夜練">夜練</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>種目</label>
+          <select id="categorySelect" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;"></select>
+        </div>
+        <div style="flex:1;">
+          <label>メニュー</label>
+          <select id="menuSelect" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択してください</option>
+          </select>
+        </div>
+      </div>
+      <div id="addCategoryInline" style="display:none; margin-top:8px;">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newCategoryInput" placeholder="新しい種目名" style="flex:1; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+          <button type="button" id="confirmAddCategory" style="flex:none; background:var(--accent); color:var(--accent-text); border:none; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700;">追加</button>
+        </div>
+      </div>
+      <div id="addItemInline" style="display:none; margin-top:8px;">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newItemInput" placeholder="新しいメニュー名" style="flex:1; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+          <button type="button" id="confirmAddItem" style="flex:none; background:var(--accent); color:var(--accent-text); border:none; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700;">追加</button>
+        </div>
+      </div>
+      <button type="button" id="openManage" style="background:none; border:none; color:var(--text-dim); font-size:12px; text-decoration:underline; padding:6px 0 0; display:block;">追加した種目・メニューを管理</button>
+    </div>
+    <div class="field hidden" id="trainTimeField">
+      <label>時間（分）</label>
+      <input type="number" id="fTrainTime" inputmode="numeric" min="0" placeholder="例：40">
+    </div>
+    <div class="field hidden" id="liftField">
+      <label>ウエイト（種目・重量×回数）</label>
+      <div id="liftList"></div>
+      <button type="button" class="btn-secondary" id="addLiftBtn" style="margin-top:0;">＋ 種目を追加</button>
+      <datalist id="liftNames"></datalist>
+    </div>
+    <div class="field hidden" id="repsSetsRestField">
+      <label>回数・セット数・レスト</label>
+      <input type="text" id="fRepsSetsRest" placeholder="例：10回×3セット, レスト60秒">
+    </div>
+    <div class="field" id="setField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>具体的な距離・本数</label>
+          <input type="text" id="fSetDistance" placeholder="例：400m×10, 1000m×5">
+        </div>
+        <div style="flex:1;">
+          <label>Wind Sprint</label>
+          <input type="text" id="fWindSprint" placeholder="例：100m×6">
+        </div>
+      </div>
+    </div>
+    <div class="field hidden" id="raceTimeField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>目標タイム</label>
+          <input type="text" id="fRaceTargetTime" placeholder="例：15:30">
+        </div>
+        <div style="flex:1;">
+          <label>結果タイム</label>
+          <input type="text" id="fRaceResultTime" placeholder="例：15:42">
+        </div>
+      </div>
+    </div>
+    <div class="field hidden" id="raceResultField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>結果</label>
+          <select id="fRaceResultType" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="">選択</option>
+            <option value="PB">PB</option>
+            <option value="SB">SB</option>
+            <option value="初">初</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label>順位</label>
+          <input type="text" id="fRacePlace" placeholder="例：3">
+        </div>
+      </div>
+    </div>
+    <div class="field" id="distTimeField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;" id="fDistNormalWrap">
+          <label>距離（km）</label>
+          <input type="number" id="fDist" inputmode="decimal" step="0.1" min="0" placeholder="例：10.5">
+        </div>
+        <div style="flex:1; display:none;" id="fDistRaceWrap">
+          <label>距離</label>
+          <select id="fRaceDistance" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択</option>
+            <option value="800m">800m</option>
+            <option value="1000m">1000m</option>
+            <option value="1500m">1500m</option>
+            <option value="3000m">3000m</option>
+            <option value="5000m">5000m</option>
+            <option value="10000m">10000m</option>
+            <option value="1mile">1mile</option>
+            <option value="5km">5km</option>
+            <option value="10km">10km</option>
+            <option value="ハーフマラソン">ハーフマラソン</option>
+            <option value="フルマラソン">フルマラソン</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label>時間（分）</label>
+          <input type="number" id="fTimeMin" min="0" placeholder="例：45">
+        </div>
+      </div>
+    </div>
+    <div class="field hidden" id="treadField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;"><label>速度（km/h）</label><input type="number" id="fTreadSpeed" inputmode="decimal" step="0.1" min="0" placeholder="例：15.0"></div>
+        <div style="flex:1;"><label>傾斜（%）</label><input type="number" id="fIncline" inputmode="decimal" step="0.5" min="0" placeholder="例：1.0"></div>
+      </div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px;">速度から、ペース・距離・時間を自動で計算します</div>
+    </div>
+    <div class="field" id="rpeField">
+      <label>主観強度（RPE）</label>
+      <div class="rpe-grid" id="rpeGrid"></div>
+      <div class="rpe-hint" id="rpeHint">&nbsp;</div>
+    </div>
+    <div class="field">
+      <label>コメント・日誌</label>
+      <textarea id="fComment" placeholder="今日の練習の内容、感覚、気づきなど"></textarea>
+      <div id="commentChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+    </div>
+    <div class="field hidden" id="rirField">
+      <label>RIR</label>
+      <input type="text" id="fRir" placeholder="例：2, @8">
+    </div>
+    <details id="detailBox" class="detail-box">
+      <summary>詳細（シューズ・場所・天気・ペース・心拍など）</summary>
+    <div class="field">
+      <div style="display:flex; gap:8px;">
+        <div class="field" style="flex:1; margin-bottom:0;" id="drillField">
+          <label>ドリル</label>
+          <input type="text" id="fDrill" placeholder="例：Aスキップ, Bスキップ, もも上げ">
+        </div>
+        <div class="field" style="flex:1; margin-bottom:0;" id="shoeField">
+          <label>シューズ</label>
+          <select id="shoeSelect" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択してください</option>
+          </select>
+          <div id="addShoeInline" style="display:none; margin-top:8px;">
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="newShoeInput" placeholder="新しいシューズ名" style="flex:1; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+              <button type="button" id="confirmAddShoe" style="flex:none; background:var(--accent); color:var(--accent-text); border:none; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700;">追加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field" id="pacingRowField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>設定ペース</label>
+          <input type="text" id="fTargetPace" placeholder="例：70秒/400m, 3'20/km">
+        </div>
+        <div style="flex:1;">
+          <label>実際のラップタイム</label>
+          <input type="text" id="fActualLap" placeholder="例：72, 71, 70, 69, 70">
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>場所</label>
+          <input type="text" id="fLocation" placeholder="例：河川敷, ○○競技場">
+        </div>
+        <div class="field" style="flex:1; margin-bottom:0;" id="surfaceField">
+          <label>サーフェス</label>
+          <select id="surfaceSelect" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択してください</option>
+          </select>
+          <div id="addSurfaceInline" style="display:none; margin-top:8px;">
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="newSurfaceInput" placeholder="新しいサーフェス名" style="flex:1; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+              <button type="button" id="confirmAddSurface" style="flex:none; background:var(--accent); color:var(--accent-text); border:none; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700;">追加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field" id="weatherField">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>天気</label>
+          <select id="fWeather" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択</option>
+            <option value="晴">晴</option>
+            <option value="曇">曇</option>
+            <option value="雨">雨</option>
+            <option value="雪">雪</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label>気温（℃）</label>
+          <input type="number" id="fTemperature" placeholder="例：18">
+        </div>
+        <div style="flex:1;">
+          <label>風</label>
+          <select id="fWind" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+            <option value="" disabled selected>選択</option>
+            <option value="無">無</option>
+            <option value="弱">弱</option>
+            <option value="強">強</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field" id="upDownField">
+      <label>アップ・ダウン</label>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px;">アップ距離(km)</label>
+          <input type="number" id="fUpDist" step="0.1" min="0" placeholder="例：2.0">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px;">アップ時間(分)</label>
+          <input type="number" id="fUpTime" min="0" placeholder="例：15">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px;">ダウン距離(km)</label>
+          <input type="number" id="fDownDist" step="0.1" min="0" placeholder="例：1.5">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px;">ダウン時間(分)</label>
+          <input type="number" id="fDownTime" min="0" placeholder="例：10">
+        </div>
+      </div>
+    </div>
+    <div class="field" id="paceField">
+      <label>平均ペース（分:秒/km）</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <input type="number" id="fPaceMin" min="0" placeholder="分" style="flex:1;">
+        <span style="color:var(--text-dim);">:</span>
+        <input type="number" id="fPaceSec" min="0" max="59" placeholder="秒" style="flex:1;">
+        <span style="color:var(--text-dim); font-size:13px; white-space:nowrap;">/km</span>
+      </div>
+    </div>
+    <div class="field" id="hrField">
+      <label>平均心拍 / 最大心拍（bpm）</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <input type="number" id="fAvgHr" min="0" placeholder="平均 例：145" style="flex:1;">
+        <input type="number" id="fMaxHr" min="0" placeholder="最大 例：172" style="flex:1;">
+      </div>
+    </div>
+    </details>
+
+    <button class="btn-primary" id="saveEntry">保存</button>
+    <button class="btn-danger-outline" id="deleteEntryBtn" style="display:none;">この記録を削除</button>
+    <button class="btn-secondary" id="cancelEntry">キャンセル</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="profileBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>プロフィール</h3>
+      <button id="closeProfileSheet">閉じる</button>
+    </div>
+    <div id="profileListContent"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <input type="text" id="newProfileInput" placeholder="新しいプロフィール名" style="flex:1; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+      <button type="button" id="confirmAddProfile" style="flex:none; background:var(--accent); color:var(--accent-text); border:none; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700;">追加</button>
+    </div>
+    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+      <div style="font-size:13px; color:var(--text-dim); margin-bottom:8px;">バックアップ（使用中のプロフィール）</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" id="exportBtn" style="margin-top:0;">書き出し</button>
+        <button type="button" class="btn-secondary" id="importBtn" style="margin-top:0;">読み込み</button>
+      </div>
+      <button type="button" class="btn-secondary" id="shareBtn" style="margin-top:8px;">共有して保存（ドライブ・ファイルなど）</button>
+      <div id="lastBackupText" style="font-size:12px; color:var(--text-dim); margin-top:8px;"></div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+    </div>
+    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+      <div style="font-size:13px; color:var(--text-dim); margin-bottom:8px;">ホーム画面</div>
+      <button type="button" class="btn-secondary" id="installBtn" style="margin-top:0; display:none;">ホーム画面に追加</button>
+      <div id="installHint" style="font-size:12px; color:var(--text-dim); margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="manageBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>種目・メニューの管理</h3>
+      <button id="closeManage">閉じる</button>
+    </div>
+    <div id="manageContent"></div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="conditionBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="conditionSheetTitle">コンディション記録</h3>
+      <button id="closeConditionSheet">閉じる</button>
+    </div>
+
+    <div class="field">
+      <label>日付</label>
+      <input type="date" id="condDate">
+    </div>
+
+    <div class="field">
+      <label>睡眠</label>
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px;">開始</label>
+          <input type="time" id="condSleepStart">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px;">終了</label>
+          <input type="time" id="condSleepEnd">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px;">仮眠（分）</label>
+          <input type="number" id="condNapMin" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="sub" id="condSleepTotal" style="margin-top:8px; font-size:13px; color:var(--text-dim);">睡眠時間：-</div>
+    </div>
+
+    <div class="field">
+      <label>HRV</label>
+      <div class="menu-grid" id="condHrvGrid" style="grid-template-columns: repeat(5, 1fr);"></div>
+    </div>
+
+    <div class="field">
+      <label>疲労（1〜10）</label>
+      <div class="rpe-grid" id="condFatigueGrid"></div>
+      <div class="rpe-hint" id="condFatigueHint">&nbsp;</div>
+    </div>
+
+    <div class="field">
+      <label>痛みの有無</label>
+      <div id="condPainRows"></div>
+    </div>
+
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;">
+        <input type="checkbox" id="condTreatment" style="width:18px; height:18px; accent-color:var(--accent);">
+        <span>治療を受けた</span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label>体重（kg）</label>
+      <input type="number" id="condWeight" inputmode="decimal" step="0.1" min="0" placeholder="例：62.3">
+    </div>
+
+    <button class="btn-primary" id="saveCondition">保存</button>
+    <button class="btn-danger-outline" id="deleteConditionBtn" style="display:none;">この記録を削除</button>
+    <button class="btn-secondary" id="cancelCondition">キャンセル</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="planBackdrop">
+  <div class="sheet">
+    <div class="sheet-head"><h3>期分け・サイクル</h3><button id="closePlan">閉じる</button></div>
+    <div style="font-size:14px; font-weight:700; margin-bottom:10px;">目標レース</div>
+    <div id="raceList" style="margin-bottom:12px;"></div>
+    <div class="field"><div style="display:flex; gap:8px;">
+      <div style="flex:1;"><label>レース名</label><input type="text" id="raceName" placeholder="例：県大会"></div>
+      <div style="flex:1;"><label>日付</label><input type="date" id="raceDate"></div>
+    </div></div>
+    <div class="field"><div style="display:flex; gap:8px;">
+      <div style="flex:1;"><label>種目</label><select id="raceDist" class="sel"></select></div>
+      <div style="flex:1;"><label>目標タイム</label><input type="text" id="raceTarget" placeholder="例：15:30"></div>
+    </div></div>
+    <button class="btn-primary" id="saveRace" style="margin-top:0;">レースを追加</button>
+    <button class="btn-secondary" id="cancelRaceEdit" style="display:none;">編集をやめる</button>
+    <div style="font-size:14px; font-weight:700; margin:22px 0 10px;">トレーニングサイクル</div>
+    <div class="field"><div style="display:flex; gap:8px;">
+      <div style="flex:1;"><label>日数</label><select id="cycleLenSelect" class="sel"></select></div>
+      <div style="flex:1;"><label>1日目</label><input type="date" id="cycleStartInput"></div>
+    </div></div>
+    <div class="field"><label>各日の予定（任意）</label><div id="cyclePlanInputs"></div></div>
+    <button class="btn-primary" id="saveCycle" style="margin-top:0;">サイクルを保存</button>
+    <div style="font-size:14px; font-weight:700; margin:22px 0 10px;">期分け</div>
+    <div id="phaseList" style="margin-bottom:12px;"></div>
+    <div class="field"><label id="phaseFormTitle">期を追加</label><select id="phaseType" class="sel"></select></div>
+    <div class="field"><div style="display:flex; gap:8px;">
+      <div style="flex:1;"><label>開始</label><input type="date" id="phaseStart"></div>
+      <div style="flex:1;"><label>終了</label><input type="date" id="phaseEnd"></div>
+    </div></div>
+    <div class="field"><label>メモ（任意）</label><input type="text" id="phaseNote" placeholder="例：週60km、坂を週1"></div>
+    <button class="btn-primary" id="savePhase">追加</button>
+    <button class="btn-secondary" id="cancelPhaseEdit" style="display:none;">編集をやめる</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="reviewBackdrop">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="reviewTitle">振り返り</h3><button id="closeReview">閉じる</button></div>
+    <div id="reviewStats" style="font-size:13px; color:var(--text-dim); margin-bottom:12px;"></div>
+    <div class="field"><textarea id="reviewText" placeholder="この期間の気づき、うまくいったこと、次に変えること"></textarea></div>
+    <button class="btn-primary" id="saveReview">保存</button>
+    <button class="btn-secondary" id="cancelReview">キャンセル</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'entries';
+let entries = [];
+let editingId = null;
+let selectedRpe = null;
+let selectedMenu = null;
+let currentCategory = 'Run';
+let customCategories = [];
+let extraItems = {};
+let customSurfaces = [];
+let customShoes = [];
+let selectedSurface = null;
+let selectedShoe = null;
+let profileList = ['自分'];
+let activeProfile = '自分';
+function scopedKey(base){ return `${base}__${activeProfile}`; }
+const SURFACE_BASE_ITEMS = ['ロード','トラック','クロカン','芝','土','トレッドミル'];
+const SHOE_BASE_ITEMS = [];
+
+const CATEGORY_BASE = ['Run','トレーニング','Bike'];
+const RUN_BASE_ITEMS = ['Easy','Jog','LSD','Long Jog','Longrun','Moderate','Tempo','Threshold','Interval','Repetition','Speed','Sprint','Hill Sprint','Hill repeat','Race','Off'];
+const BIKE_BASE_ITEMS = ['Easy','Long','Tempo','Interval','Sprint'];
+const CUSTOM_BASE_ITEMS = ['Easy','Long','Tempo','Interval','Speed'];
+const AUX_BASE_ITEMS = ['ウエイト','補強','体幹','プライオ'];
+const COLOR_GROUPS = [
+  { name:'青', color:'var(--m-blue)', items:['Easy','Jog'] },
+  { name:'緑', color:'var(--m-green)', items:['LSD','Long Jog','Longrun'] },
+  { name:'黄緑', color:'var(--m-yellowgreen)', items:['Moderate','Tempo','Threshold'] },
+  { name:'黄色', color:'var(--m-yellow)', items:['Interval','Repetition'] },
+  { name:'オレンジ', color:'var(--m-orange)', items:['Speed','Sprint'] },
+  { name:'赤', color:'var(--m-red)', items:['Hill Sprint','Hill repeat'] },
+  { name:'ゴールド', color:'var(--m-gold)', items:['Race'] },
+  { name:'その他', color:'var(--rest)', items:[] }
+];
+const RUN_COLORS = {};
+COLOR_GROUPS.forEach(g => g.items.forEach(item => { RUN_COLORS[item] = g.color; }));
+const ADD_CATEGORY_VAL = '__add_category__';
+const ADD_ITEM_VAL = '__add_item__';
+const ADD_SURFACE_VAL = '__add_surface__';
+const ADD_SHOE_VAL = '__add_shoe__';
+const ADD_LABEL = '＋ 選択肢を追加';
+
+function getBaseItems(cat){
+  if(cat==='Run') return RUN_BASE_ITEMS;
+  if(cat==='Bike') return BIKE_BASE_ITEMS;
+  if(cat==='トレーニング') return AUX_BASE_ITEMS;
+  return CUSTOM_BASE_ITEMS;
+}
+function getItemsForCategory(cat){
+  return [...new Set([...getBaseItems(cat), ...(extraItems[cat]||[])])];
+}
+function colorForItem(cat, item){
+  if(item === 'Off') return 'var(--rest)';
+  if(cat==='Run') return RUN_COLORS[item] || 'var(--rest)';
+  if(cat==='Bike') return 'var(--cross)';
+  if(cat==='トレーニング') return 'var(--aux)';
+  return 'var(--customcat)';
+}
+
+const RPE_LABELS = {1:'とても楽',2:'とても楽',3:'楽',4:'楽',5:'ややきつい',6:'ややきつい',7:'きつい',8:'きつい',9:'全力',10:'全力'};
+function rpeColor(rpe){
+  if(rpe<=2) return 'var(--z1)';
+  if(rpe<=4) return 'var(--z2)';
+  if(rpe<=6) return 'var(--z3)';
+  if(rpe<=8) return 'var(--z4)';
+  return 'var(--z5)';
+}
+
+const hasCloudStorage = (typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function');
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayStr(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+function daysAgoStr(n){
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+
+async function loadEntries(){
+  if(hasCloudStorage){
+    try{
+      const res = await window.storage.get(scopedKey(STORAGE_KEY), false);
+      entries = res && res.value ? JSON.parse(res.value) : [];
+      return;
+    }catch(e){ /* fall through */ }
+  }
+  try{
+    const raw = localStorage.getItem('running_log_' + scopedKey(STORAGE_KEY));
+    entries = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    entries = [];
+  }
+}
+async function saveEntries(){
+  if(hasCloudStorage){
+    try{
+      await window.storage.set(scopedKey(STORAGE_KEY), JSON.stringify(entries), false);
+      return;
+    }catch(e){ /* fall through */ }
+  }
+  try{
+    localStorage.setItem('running_log_' + scopedKey(STORAGE_KEY), JSON.stringify(entries));
+  }catch(e){
+    showToast('保存に失敗しました');
+  }
+}
+
+const MENU_CONFIG_KEY = 'menuConfig';
+async function loadMenuConfig(){
+  let cfg = null;
+  if(hasCloudStorage){
+    try{
+      const res = await window.storage.get(scopedKey(MENU_CONFIG_KEY), false);
+      cfg = res && res.value ? JSON.parse(res.value) : null;
+    }catch(e){ /* fall through */ }
+  }
+  if(cfg === null){
+    try{
+      const raw = localStorage.getItem('running_log_' + scopedKey(MENU_CONFIG_KEY));
+      cfg = raw ? JSON.parse(raw) : null;
+    }catch(e){ /* ignore */ }
+  }
+  customCategories = (cfg && cfg.customCategories) || [];
+  extraItems = (cfg && cfg.extraItems) || {};
+  customSurfaces = (cfg && cfg.customSurfaces) || [];
+  customShoes = (cfg && cfg.customShoes) || [];
+}
+async function saveMenuConfig(){
+  const payload = JSON.stringify({ customCategories, extraItems, customSurfaces, customShoes });
+  if(hasCloudStorage){
+    try{
+      await window.storage.set(scopedKey(MENU_CONFIG_KEY), payload, false);
+      return;
+    }catch(e){ /* fall through */ }
+  }
+  try{
+    localStorage.setItem('running_log_' + scopedKey(MENU_CONFIG_KEY), payload);
+  }catch(e){ /* ignore */ }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+function entryRunKm(e){
+  const d = Number(e.distance||0);
+  if(e.menu === 'Race') return d; // Raceはdistanceにアップ・ダウンを含む
+  return d + Number(e.upDist||0) + Number(e.downDist||0);
+}
+function computeSum(days){
+  const cutoff = daysAgoStr(days - 1);
+  const today = todayStr();
+  return entries
+    .filter(e => !e.planned && e.date >= cutoff && e.date <= today && (e.category||'Run') === 'Run')
+    .reduce((s,e)=> s + entryRunKm(e), 0);
+}
+
+function computeTotalTime(days){
+  const cutoff = daysAgoStr(days - 1);
+  const today = todayStr();
+  return entries
+    .filter(e => !e.planned && e.date >= cutoff && e.date <= today)
+    .reduce((s,e)=> s + Number(e.timeMin||0) + Number(e.upTime||0) + Number(e.downTime||0), 0);
+}
+
+function computeACWR(){
+  const runs = entries.filter(e => (e.category||'Run') === 'Run' && !e.planned && entryRunKm(e) > 0);
+  if(!runs.length) return null;
+  const first = runs.reduce((m,e)=> e.date < m ? e.date : m, runs[0].date);
+  if(first > daysAgoStr(27)) return null; // 28日分の履歴が溜まるまで算出しない
+  const acute = computeSum(7);
+  const chronicWeeklyAvg = computeSum(28) / 4;
+  if(chronicWeeklyAvg === 0) return null;
+  return acute / chronicWeeklyAvg;
+}
+
+function acwrColor(v){
+  if(v < 0.8) return 'var(--rest)';
+  if(v <= 1.3) return 'var(--z2)';
+  if(v <= 1.5) return 'var(--z4)';
+  return 'var(--z5)';
+}
+function acwrLabel(v){
+  if(v < 0.8) return '負荷やや低め';
+  if(v <= 1.3) return '適正範囲';
+  if(v <= 1.5) return 'やや注意';
+  return '負荷急増・注意';
+}
+
+// ---- calendar ----
+let viewYear, viewMonth; // viewMonth: 0-11
+
+function initView(){
+  const d = new Date();
+  viewYear = d.getFullYear();
+  viewMonth = d.getMonth();
+}
+
+function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+
+function entriesForDate(dateStr){
+  return entries.filter(e=>e.date===dateStr);
+}
+
+function renderDashboard(){
+  document.getElementById('sum7').innerHTML = computeSum(7).toFixed(1) + '<span>km</span>';
+  document.getElementById('sum30').innerHTML = computeSum(30).toFixed(1) + '<span>km</span>';
+
+  const totalTime7 = computeTotalTime(7);
+  const th = Math.floor(totalTime7/60), tm = Math.round(totalTime7%60);
+  document.getElementById('time7').innerHTML = (th>0 ? `${th}<span>時間</span>${tm}<span>分</span>` : `${tm}<span>分</span>`);
+
+  const acwr = computeACWR();
+  const acwrEl = document.getElementById('acwr');
+  const acwrSubEl = document.getElementById('acwrSub');
+  if(acwr === null){
+    acwrEl.textContent = '-';
+    acwrEl.style.color = '';
+    acwrSubEl.textContent = '28日分の記録後に表示';
+  } else {
+    acwrEl.textContent = acwr.toFixed(2);
+    acwrEl.style.color = acwrColor(acwr);
+    acwrSubEl.textContent = acwrLabel(acwr);
+  }
+}
+
+let ratioMetric = 'distance';
+
+function formatRatioValue(val, metric){
+  if(metric === 'frequency') return `${val}回`;
+  if(metric === 'time'){
+    const h = Math.floor(val/60), m = Math.round(val%60);
+    return `${h}時間${m}分`;
+  }
+  return `${val.toFixed(1)}km`;
+}
+
+function computeColorGroupTotals(metric){
+  const monthPrefix = `${viewYear}-${pad2(viewMonth+1)}`;
+  const totals = COLOR_GROUPS.map(()=>0);
+  const blueIdx = COLOR_GROUPS.findIndex(g => g.name === '青');
+
+  entries.forEach(e=>{
+    if((e.category||'Run') !== 'Run') return;
+    if(!e.date.startsWith(monthPrefix)) return;
+    if(e.menu === 'Off' || e.planned) return; // Off・予定は強度割合に含めない
+
+    let idx = COLOR_GROUPS.findIndex(g => g.items.includes(e.menu));
+    if(idx === -1) idx = COLOR_GROUPS.length - 1;
+    if(idx !== -1){
+      if(metric === 'distance') totals[idx] += Number(e.distance||0) - (e.menu === 'Race' ? Number(e.upDist||0) + Number(e.downDist||0) : 0);
+      else if(metric === 'frequency') totals[idx] += 1;
+      else if(metric === 'time') totals[idx] += Number(e.timeMin||0);
+    }
+
+    // アップ・ダウンは青（Easy/Jog）扱いで距離・時間に加算（頻度には加算しない）
+    if(blueIdx !== -1){
+      if(metric === 'distance') totals[blueIdx] += Number(e.upDist||0) + Number(e.downDist||0);
+      else if(metric === 'time') totals[blueIdx] += Number(e.upTime||0) + Number(e.downTime||0);
+    }
+  });
+
+  return totals;
+}
+
+function renderColorBreakdown(){
+  document.getElementById('colorRatioMonthLabel').textContent = `${viewYear}年${viewMonth+1}月`;
+
+  const totals = computeColorGroupTotals(ratioMetric);
+  const grandTotal = totals.reduce((s,v)=>s+v, 0);
+
+  const el = document.getElementById('colorRatioChart');
+  if(grandTotal <= 0){
+    el.innerHTML = `<div class="empty" style="padding:8px 0;">この月のRunの記録がありません</div>`;
+    return;
+  }
+
+  let barHtml = '<div class="ratio-bar">';
+  COLOR_GROUPS.forEach((g,idx)=>{
+    if(totals[idx] <= 0) return;
+    const pct = (totals[idx]/grandTotal*100);
+    barHtml += `<div class="seg" style="width:${pct}%; background:${g.color};"></div>`;
+  });
+  barHtml += '</div>';
+
+  let legendHtml = '<div class="ratio-legend">';
+  COLOR_GROUPS.forEach((g,idx)=>{
+    if(totals[idx] <= 0) return;
+    const pct = (totals[idx]/grandTotal*100);
+    const itemsLabel = (g.name==='青') ? `${g.items.join('/')}, アップ・ダウン` : (g.items.join('/') || '独自メニュー');
+    legendHtml += `
+      <div class="row">
+        <span class="dot" style="background:${g.color};"></span>
+        <span class="name">${g.name}（${itemsLabel}）</span>
+        <span class="pct">${pct.toFixed(0)}%</span>
+        <span class="km">${formatRatioValue(totals[idx], ratioMetric)}</span>
+      </div>`;
+  });
+  legendHtml += '</div>';
+
+  el.innerHTML = barHtml + legendHtml;
+}
+
+document.getElementById('ratioMetricSelect').addEventListener('change', (e)=>{
+  ratioMetric = e.target.value;
+  renderColorBreakdown();
+});
+
+const RACE_DISTANCE_ORDER = ['800m','1000m','1500m','3000m','5000m','10000m','1mile','5km','10km','ハーフマラソン','フルマラソン'];
+function parseRaceTime(str){
+  if(!str) return 0;
+  const parts = String(str).trim().split(':').map(Number);
+  if(!parts.length || parts.some(isNaN)) return 0;
+  return parts.reduce((t, x) => t * 60 + x, 0);
+}
+function renderPbTable(){
+  const el = document.getElementById('pbTable'), sel = document.getElementById('sbSeasonSelect');
+  const races = entries.filter(e => !e.planned && (e.category||'Run') === 'Run' && e.menu === 'Race' && e.raceDistance);
+  const years = [...new Set([String(new Date().getFullYear()), ...races.map(e => e.date.slice(0,4))])].sort().reverse();
+  const cur = (sel.value && years.includes(sel.value)) ? sel.value : years[0];
+  sel.innerHTML = years.map(y => `<option value="${y}">${y}年</option>`).join(''); sel.value = cur;
+  const pb = {}, sb = {};
+  races.forEach(e => {
+    if(e.raceResultType === 'PB' && (!pb[e.raceDistance] || e.date > pb[e.raceDistance].date)) pb[e.raceDistance] = e;
+    const sec = parseRaceTime(e.raceResultTime);
+    if(e.date.slice(0,4) === cur && sec > 0 && (!sb[e.raceDistance] || sec < sb[e.raceDistance].sec)) sb[e.raceDistance] = { e, sec };
+  });
+  const rows = RACE_DISTANCE_ORDER.filter(d => pb[d] || sb[d]);
+  if(!rows.length){ el.innerHTML = '<div class="empty" style="padding:8px 0;">まだ記録がありません</div>'; return; }
+  const ymd = ds => ds.replace(/-/g, '/');
+  el.innerHTML = rows.map(d => `
+    <div class="day-row">
+      <div class="date-col" style="width:64px;">${escapeHtml(d)}</div>
+      <div class="mid-col" style="flex-direction:column;align-items:flex-start;gap:2px;"><span style="font-size:13px;font-weight:700;">PB ${pb[d] ? escapeHtml(pb[d].raceResultTime || '-') : '-'}</span><span class="comment-hint">${pb[d] ? ymd(pb[d].date) : ''}</span></div>
+      <div class="right-col" style="min-width:110px;"><span style="font-size:13px;">SB ${sb[d] ? escapeHtml(sb[d].e.raceResultTime) : '-'}</span><span class="rpe">${sb[d] ? ymd(sb[d].e.date) : ''}</span></div>
+    </div>`).join('');
+}
+
+function renderCalendar(){
+  document.getElementById('monthLabel').textContent = `${viewYear}年${viewMonth+1}月`;
+  const cal = document.getElementById('calendar');
+  const total = daysInMonth(viewYear, viewMonth);
+  const today = todayStr();
+  const dowChars = ['日','月','火','水','木','金','土'];
+
+  let html = '';
+  for(let day=1; day<=total; day++){
+    const dateStr = `${viewYear}-${pad2(viewMonth+1)}-${pad2(day)}`;
+    const d = new Date(viewYear, viewMonth, day);
+    const dow = dowChars[d.getDay()];
+    const isToday = dateStr === today;
+    const ph = phaseForDate(dateStr), cy = cycleInfo(dateStr), rc = (plan.races || []).filter(r => r.date === dateStr);
+
+    // ---- training half ----
+    const dayEntries = entriesForDate(dateStr);
+    let trainHtml;
+    if(dayEntries.length === 0){
+      trainHtml = `<div class="mid-col"><span class="placeholder">${rc.length ? '🏁 ' + escapeHtml(rc[0].name || 'レース') + (rc[0].dist ? '（' + escapeHtml(rc[0].dist) + '）' : '') : (cy && cy.plan ? '予定：' + escapeHtml(cy.plan) : '記録なし')}</span></div><div class="right-col"></div>`;
+    } else {
+      const distSum = dayEntries.filter(e=>!e.planned).reduce((s,e)=>s+((e.category||'Run')==='Run' ? entryRunKm(e) : Number(e.distance||0)),0);
+      const chipsHtml = dayEntries.map(e=>{
+        const label = e.menu || '';
+        const color = colorForItem(e.category || 'Run', label);
+        const todAbbr = TIME_OF_DAY_ABBR[e.timeOfDay] || '';
+        const displayLabel = (e.planned ? '予定：' : '') + (todAbbr ? `${label}(${todAbbr})` : label);
+        return `<span class="menu-chip" style="${e.planned ? `background:transparent; color:${color}; border:1px dashed ${color};` : `background:${color};`}" onclick="openEntryById('${e.id}', event)">${escapeHtml(displayLabel)}</span>`;
+      }).join('') + `<span class="menu-chip" style="background:var(--surface-2); color:var(--text-dim); border:1px dashed var(--border);" onclick="openAddForDate('${dateStr}', event)">＋</span>`;
+      const commentParts = [];
+      dayEntries.forEach(e=>{ if(e.setDistance) commentParts.push(e.setDistance); });
+      dayEntries.forEach(e=>{ if(e.comment) commentParts.push(e.comment); });
+      const commentText = commentParts.join(' / ');
+      const single = dayEntries.length === 1 ? dayEntries[0] : null;
+      trainHtml = `
+        <div class="mid-col">
+          ${chipsHtml}
+          ${commentText ? `<span class="comment-hint">${escapeHtml(commentText)}</span>` : ''}
+        </div>
+        <div class="right-col">
+          ${distSum>0 ? distSum.toFixed(1)+'km' : ''}
+          ${(single && single.paceMin!=null && single.paceSec!=null) ? `<span class="rpe">${single.paceMin}:${String(single.paceSec).padStart(2,'0')}/km</span>` : ''}
+          ${(single && single.rpe) ? `<span class="rpe">RPE ${single.rpe}</span>` : ''}
+        </div>`;
+    }
+
+    // ---- condition half ----
+    const cond = conditions[dateStr];
+    let condHtml;
+    if(!cond){
+      condHtml = `<div class="mid-col"><span class="placeholder">-</span></div><div class="right-col"></div>`;
+    } else {
+      const parts = [];
+      if(cond.sleepTotalMin != null){
+        const h = Math.floor(cond.sleepTotalMin/60), m = cond.sleepTotalMin%60;
+        parts.push(`睡眠${h}:${String(m).padStart(2,'0')}`);
+      }
+      if(cond.fatigue != null) parts.push(`疲労${cond.fatigue}`);
+      const hrvChip = cond.hrv != null ? `<span class="menu-chip" style="background:${HRV_COLORS[cond.hrv]}">HRV${HRV_LEVELS[cond.hrv]}</span>` : '';
+      const painChip = (cond.pains && cond.pains.length>0) ? `<span class="menu-chip" style="background:var(--z5)">痛み</span>` : '';
+      const treatmentChip = cond.treatment ? `<span class="menu-chip" style="background:var(--aux)">治療</span>` : '';
+      condHtml = `
+        <div class="mid-col">
+          ${hrvChip}${painChip}${treatmentChip}
+          ${parts.length ? `<span class="comment-hint">${escapeHtml(parts.join(' ・ '))}</span>` : ''}
+        </div>
+        <div class="right-col">${cond.weight != null ? cond.weight.toFixed(1)+'kg' : ''}</div>`;
+    }
+
+    html += `
+      <div class="day-row ${dayEntries.length===0?'empty':''} ${isToday?'today':''} ${cy && cy.idx===0 ? 'cycle-start' : ''}"${ph ? ` style="box-shadow: inset 3px 0 0 ${ph.color};"` : ''}>
+        <div class="date-col">${viewMonth+1}/${day}<div class="dow">${dow}${cy ? ' D' + cy.idxPlus : ''}</div>${rc.length ? '<div class="dow" style="color:var(--race);">🏁</div>' : ''}${ph && (dateStr === ph.start || day === 1) ? `<div class="dow" style="color:${ph.color}; font-weight:700;">${ph.short}</div>` : ''}</div>
+        <div class="train-col" onclick="handleRowTap('${dateStr}')">${trainHtml}</div>
+        <div class="cond-col" onclick="openConditionSheet('${dateStr}')">${condHtml}</div>
+      </div>`;
+  }
+  cal.innerHTML = html;
+  renderPlanUI();
+  renderLiftSummary();
+  renderMonthSummary();
+  if(document.getElementById('journalView').style.display === 'block') renderJournal();
+}
+
+function openEntryById(id, ev){
+  if(ev) ev.stopPropagation();
+  const e = entries.find(x=>x.id===id);
+  if(e) openSheet(e);
+}
+
+function openAddForDate(dateStr, ev){
+  if(ev) ev.stopPropagation();
+  openSheet(null, dateStr);
+}
+
+function handleRowTap(dateStr){
+  const dayEntries = entriesForDate(dateStr);
+  if(dayEntries.length > 0){
+    openSheet(dayEntries[0]);
+  } else {
+    openSheet(null, dateStr);
+  }
+}
+
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// ---- category & menu select ----
+function buildCategorySelect(){
+  const sel = document.getElementById('categorySelect');
+  sel.innerHTML = '';
+  [...CATEGORY_BASE, ...customCategories].forEach(cat=>{
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    sel.appendChild(opt);
+  });
+  const addOpt = document.createElement('option');
+  addOpt.value = ADD_CATEGORY_VAL;
+  addOpt.textContent = ADD_LABEL;
+  sel.appendChild(addOpt);
+}
+
+function buildMenuSelectFor(cat){
+  const sel = document.getElementById('menuSelect');
+  sel.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = '選択してください';
+  sel.appendChild(placeholder);
+  getItemsForCategory(cat).forEach(item=>{
+    const opt = document.createElement('option');
+    opt.value = item;
+    opt.textContent = item;
+    sel.appendChild(opt);
+  });
+  const addOpt = document.createElement('option');
+  addOpt.value = ADD_ITEM_VAL;
+  addOpt.textContent = ADD_LABEL;
+  sel.appendChild(addOpt);
+  sel.style.borderLeft = '';
+}
+
+async function handleCategoryChange(val){
+  if(val === ADD_CATEGORY_VAL){
+    document.getElementById('addItemInline').style.display = 'none';
+    const inline = document.getElementById('addCategoryInline');
+    inline.style.display = 'block';
+    const input = document.getElementById('newCategoryInput');
+    input.value = '';
+    input.focus();
+    return;
+  }
+  document.getElementById('addCategoryInline').style.display = 'none';
+  currentCategory = val;
+  selectedMenu = null;
+  buildMenuSelectFor(currentCategory);
+  applyCategoryFieldVisibility();
+}
+
+async function confirmAddCategory(){
+  const input = document.getElementById('newCategoryInput');
+  const name = input.value.trim();
+  const allCats = [...CATEGORY_BASE, ...customCategories];
+  if(!name){ showToast('種目名を入力してください'); return; }
+  if(allCats.includes(name)){ showToast('同じ名前の種目があります'); return; }
+  customCategories.push(name);
+  await saveMenuConfig();
+  buildCategorySelect();
+  document.getElementById('categorySelect').value = name;
+  currentCategory = name;
+  document.getElementById('addCategoryInline').style.display = 'none';
+  selectedMenu = null;
+  buildMenuSelectFor(currentCategory);
+  applyCategoryFieldVisibility();
+  showToast('種目を追加しました');
+}
+
+async function handleMenuChange(val){
+  if(val === ADD_ITEM_VAL){
+    document.getElementById('addCategoryInline').style.display = 'none';
+    const inline = document.getElementById('addItemInline');
+    inline.style.display = 'block';
+    const input = document.getElementById('newItemInput');
+    input.value = '';
+    input.focus();
+    return;
+  }
+  document.getElementById('addItemInline').style.display = 'none';
+  selectMenuItem(val);
+}
+
+async function confirmAddItem(){
+  const input = document.getElementById('newItemInput');
+  const name = input.value.trim();
+  const existing = getItemsForCategory(currentCategory);
+  if(!name){ showToast('メニュー名を入力してください'); return; }
+  if(existing.includes(name)){ showToast('同じ名前のメニューがあります'); return; }
+  if(!extraItems[currentCategory]) extraItems[currentCategory] = [];
+  extraItems[currentCategory].push(name);
+  await saveMenuConfig();
+  buildMenuSelectFor(currentCategory);
+  selectMenuItem(name);
+  document.getElementById('addItemInline').style.display = 'none';
+  showToast('メニューを追加しました');
+}
+
+document.getElementById('confirmAddCategory').addEventListener('click', confirmAddCategory);
+document.getElementById('confirmAddItem').addEventListener('click', confirmAddItem);
+document.getElementById('newCategoryInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); confirmAddCategory(); } });
+document.getElementById('newItemInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); confirmAddItem(); } });
+
+// ---- surface & shoe selects ----
+function buildSurfaceSelect(){
+  const sel = document.getElementById('surfaceSelect');
+  sel.innerHTML = '<option value="" disabled selected>選択してください</option>';
+  [...new Set([...SURFACE_BASE_ITEMS, ...customSurfaces])].forEach(item=>{
+    const opt = document.createElement('option');
+    opt.value = item; opt.textContent = item;
+    sel.appendChild(opt);
+  });
+  const addOpt = document.createElement('option');
+  addOpt.value = ADD_SURFACE_VAL; addOpt.textContent = ADD_LABEL;
+  sel.appendChild(addOpt);
+}
+function buildShoeSelect(){
+  const sel = document.getElementById('shoeSelect');
+  sel.innerHTML = '<option value="" disabled selected>選択してください</option>';
+  [...SHOE_BASE_ITEMS, ...customShoes].forEach(item=>{
+    const opt = document.createElement('option');
+    opt.value = item; opt.textContent = item;
+    sel.appendChild(opt);
+  });
+  const addOpt = document.createElement('option');
+  addOpt.value = ADD_SHOE_VAL; addOpt.textContent = ADD_LABEL;
+  sel.appendChild(addOpt);
+}
+
+function handleSurfaceChange(val){
+  if(val === ADD_SURFACE_VAL){
+    const inline = document.getElementById('addSurfaceInline');
+    inline.style.display = 'block';
+    const input = document.getElementById('newSurfaceInput');
+    input.value = '';
+    input.focus();
+    return;
+  }
+  document.getElementById('addSurfaceInline').style.display = 'none';
+  selectedSurface = val;
+}
+async function confirmAddSurface(){
+  const input = document.getElementById('newSurfaceInput');
+  const name = input.value.trim();
+  const existing = [...SURFACE_BASE_ITEMS, ...customSurfaces];
+  if(!name){ showToast('サーフェス名を入力してください'); return; }
+  if(existing.includes(name)){ showToast('同じ名前のサーフェスがあります'); return; }
+  customSurfaces.push(name);
+  await saveMenuConfig();
+  buildSurfaceSelect();
+  document.getElementById('surfaceSelect').value = name;
+  selectedSurface = name;
+  document.getElementById('addSurfaceInline').style.display = 'none';
+  showToast('サーフェスを追加しました');
+}
+
+function handleShoeChange(val){
+  if(val === ADD_SHOE_VAL){
+    const inline = document.getElementById('addShoeInline');
+    inline.style.display = 'block';
+    const input = document.getElementById('newShoeInput');
+    input.value = '';
+    input.focus();
+    return;
+  }
+  document.getElementById('addShoeInline').style.display = 'none';
+  selectedShoe = val;
+}
+async function confirmAddShoe(){
+  const input = document.getElementById('newShoeInput');
+  const name = input.value.trim();
+  const existing = [...SHOE_BASE_ITEMS, ...customShoes];
+  if(!name){ showToast('シューズ名を入力してください'); return; }
+  if(existing.includes(name)){ showToast('同じ名前のシューズがあります'); return; }
+  customShoes.push(name);
+  await saveMenuConfig();
+  buildShoeSelect();
+  document.getElementById('shoeSelect').value = name;
+  selectedShoe = name;
+  document.getElementById('addShoeInline').style.display = 'none';
+  showToast('シューズを追加しました');
+}
+
+document.getElementById('surfaceSelect').addEventListener('change', (e)=> handleSurfaceChange(e.target.value));
+document.getElementById('shoeSelect').addEventListener('change', (e)=> handleShoeChange(e.target.value));
+document.getElementById('confirmAddSurface').addEventListener('click', confirmAddSurface);
+document.getElementById('confirmAddShoe').addEventListener('click', confirmAddShoe);
+document.getElementById('newSurfaceInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); confirmAddSurface(); } });
+document.getElementById('newShoeInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); confirmAddShoe(); } });
+
+function selectMenuItem(name){
+  selectedMenu = name;
+  const sel = document.getElementById('menuSelect');
+  if(![...sel.options].some(o => o.value === name)){
+    const o = document.createElement('option'); o.value = name; o.textContent = name;
+    sel.insertBefore(o, sel.lastChild); // 削除済みメニューの記録でも表示を保つ
+  }
+  sel.value = name;
+  sel.style.borderLeft = '4px solid ' + colorForItem(currentCategory, name);
+  applyCategoryFieldVisibility();
+}
+
+function isBlueOrGreenMenu(menu){
+  const items = COLOR_GROUPS.filter(g => g.name==='青' || g.name==='緑').flatMap(g=>g.items);
+  return items.includes(menu);
+}
+
+function applyCategoryFieldVisibility(){
+  const isTraining = (currentCategory === 'トレーニング');
+  const isRun = (currentCategory === 'Run');
+  const isOff = (selectedMenu === 'Off');
+  const isRace = (selectedMenu === 'Race');
+  const runFieldIds = ['pacingRowField','surfaceField','weatherField','shoeField','distTimeField','paceField','hrField','rpeField'];
+  runFieldIds.forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden', isTraining || isOff);
+  });
+  document.getElementById('setField').classList.toggle('hidden', isTraining || isOff || isRace);
+  document.getElementById('raceTimeField').classList.toggle('hidden', !isRace);
+  document.getElementById('raceResultField').classList.toggle('hidden', !isRace);
+  document.getElementById('fDistNormalWrap').style.display = isRace ? 'none' : 'block';
+  document.getElementById('fDistRaceWrap').style.display = isRace ? 'block' : 'none';
+  const hideUpDown = !isRun || isOff || isBlueOrGreenMenu(selectedMenu);
+  document.getElementById('detailBox').style.display = isOff ? 'none' : '';
+  updateTreadVisibility();
+  document.getElementById('upDownField').classList.toggle('hidden', hideUpDown);
+  document.getElementById('drillField').classList.toggle('hidden', !isRun || isOff);
+  const isLift = isTraining && selectedMenu === 'ウエイト';
+  document.getElementById('liftField').classList.toggle('hidden', !isLift);
+  if(isLift) document.getElementById('repsSetsRestField').classList.add('hidden');
+  const trainingFieldIds = isLift ? ['trainTimeField','rirField'] : ['trainTimeField','repsSetsRestField','rirField'];
+  trainingFieldIds.forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden', !isTraining);
+  });
+}
+
+document.getElementById('categorySelect').addEventListener('change', (e)=> handleCategoryChange(e.target.value));
+document.getElementById('menuSelect').addEventListener('change', (e)=> handleMenuChange(e.target.value));
+
+// ---- manage custom categories & items ----
+function renderManageContent(){
+  const el = document.getElementById('manageContent');
+  el.innerHTML = '';
+
+  const catHeader = document.createElement('div');
+  catHeader.style.cssText = 'font-size:13px;color:var(--text-dim);margin-bottom:8px;';
+  catHeader.textContent = '追加した種目';
+  el.appendChild(catHeader);
+
+  if(customCategories.length === 0){
+    const p = document.createElement('div');
+    p.className = 'empty';
+    p.style.padding = '8px 0';
+    p.textContent = 'まだ追加した種目はありません';
+    el.appendChild(p);
+  } else {
+    customCategories.forEach(cat=>{
+      const row = document.createElement('div');
+      row.className = 'day-row';
+      row.innerHTML = `<div class="mid-col"><span class="menu-chip" style="background:var(--customcat); cursor:default;"></span></div><div class="right-col"><button style="background:none;border:none;color:var(--danger);font-size:12px;text-decoration:underline;">削除</button></div>`;
+      row.querySelector('.menu-chip').textContent = cat;
+      wireDoubleConfirm(row.querySelector('button'), 'タップで確定', ()=> deleteCategory(cat));
+      el.appendChild(row);
+    });
+  }
+
+  const itemHeader = document.createElement('div');
+  itemHeader.style.cssText = 'font-size:13px;color:var(--text-dim);margin:16px 0 8px;';
+  itemHeader.textContent = '追加したメニュー';
+  el.appendChild(itemHeader);
+
+  const allCats = [...CATEGORY_BASE, ...customCategories];
+  let any = false;
+  allCats.forEach(cat=>{
+    (extraItems[cat]||[]).forEach(item=>{
+      any = true;
+      const row = document.createElement('div');
+      row.className = 'day-row';
+      row.innerHTML = `<div class="mid-col"><span class="menu-chip" style="cursor:default;"></span></div><div class="right-col"><button style="background:none;border:none;color:var(--danger);font-size:12px;text-decoration:underline;">削除</button></div>`;
+      const chip = row.querySelector('.menu-chip');
+      chip.style.background = colorForItem(cat, item);
+      chip.textContent = `${cat} ・ ${item}`;
+      wireDoubleConfirm(row.querySelector('button'), 'タップで確定', ()=> deleteItem(cat, item));
+      el.appendChild(row);
+    });
+  });
+  if(!any){
+    const p = document.createElement('div');
+    p.className = 'empty';
+    p.style.padding = '8px 0';
+    p.textContent = 'まだ追加したメニューはありません';
+    el.appendChild(p);
+  }
+}
+
+async function deleteCategory(cat){
+  customCategories = customCategories.filter(c=>c!==cat);
+  delete extraItems[cat];
+  await saveMenuConfig();
+  buildCategorySelect();
+  if(currentCategory === cat){
+    currentCategory = 'Run';
+    document.getElementById('categorySelect').value = 'Run';
+    buildMenuSelectFor('Run');
+  }
+  renderManageContent();
+  showToast('削除しました');
+}
+
+async function deleteItem(cat, item){
+  extraItems[cat] = (extraItems[cat]||[]).filter(i=>i!==item);
+  await saveMenuConfig();
+  if(currentCategory === cat){
+    buildMenuSelectFor(cat);
+  }
+  renderManageContent();
+  showToast('削除しました');
+}
+
+document.getElementById('openManage').addEventListener('click', ()=>{
+  renderManageContent();
+  document.getElementById('manageBackdrop').classList.add('open');
+});
+document.getElementById('closeManage').addEventListener('click', ()=>{
+  document.getElementById('manageBackdrop').classList.remove('open');
+});
+document.getElementById('manageBackdrop').addEventListener('click', (ev)=>{
+  if(ev.target.id==='manageBackdrop') document.getElementById('manageBackdrop').classList.remove('open');
+});
+
+// ---- rpe grid ----
+function buildRpeGrid(){
+  const grid = document.getElementById('rpeGrid');
+  grid.innerHTML = '';
+  for(let i=1;i<=10;i++){
+    const btn = document.createElement('button');
+    btn.className = 'rpe-btn';
+    btn.type = 'button';
+    btn.textContent = i;
+    btn.dataset.rpe = i;
+    btn.addEventListener('click', ()=> selectRpe(i));
+    grid.appendChild(btn);
+  }
+}
+function selectRpe(i){
+  selectedRpe = i;
+  document.querySelectorAll('.rpe-btn').forEach(b=>{
+    const v = Number(b.dataset.rpe);
+    b.classList.toggle('selected', v===i);
+    b.style.background = v===i ? rpeColor(v) : '';
+  });
+  document.getElementById('rpeHint').textContent = `${i} ・ ${RPE_LABELS[i]}`;
+}
+
+// ---- condition tracking ----
+let conditions = {};
+let editingConditionDate = null;
+let selectedHrv = null;
+let selectedFatigue = null;
+let painRows = [];
+
+const TIME_OF_DAY_ABBR = { '朝練':'朝', '午前練':'前', '午後練':'後', '夜練':'夜' };
+const RACE_DISTANCE_KM = { '800m':0.8, '1000m':1.0, '1500m':1.5, '3000m':3.0, '5000m':5.0, '10000m':10.0, '1mile':1.60934, '5km':5.0, '10km':10.0, 'ハーフマラソン':21.0975, 'フルマラソン':42.195 };
+const HRV_LEVELS = ['低','やや低','普通','やや高','高'];
+const HRV_COLORS = ['var(--z5)','var(--z4)','var(--z3)','var(--z2)','var(--z1)'];
+
+const CONDITIONS_KEY = 'conditions';
+async function loadConditions(){
+  let raw = null;
+  if(hasCloudStorage){
+    try{
+      const res = await window.storage.get(scopedKey(CONDITIONS_KEY), false);
+      raw = res && res.value ? res.value : null;
+    }catch(e){ /* fall through */ }
+  }
+  if(raw === null){
+    try{ raw = localStorage.getItem('running_log_' + scopedKey(CONDITIONS_KEY)); }catch(e){ /* ignore */ }
+  }
+  conditions = {};
+  if(raw){
+    try{ conditions = JSON.parse(raw) || {}; }catch(e){ conditions = {}; }
+  }
+}
+async function saveConditions(){
+  const payload = JSON.stringify(conditions);
+  if(hasCloudStorage){
+    try{ await window.storage.set(scopedKey(CONDITIONS_KEY), payload, false); return; }catch(e){ /* fall through */ }
+  }
+  try{ localStorage.setItem('running_log_' + scopedKey(CONDITIONS_KEY), payload); }catch(e){ /* ignore */ }
+}
+
+let goals = { longTerm: '', shortTerm: '' };
+const GOALS_KEY = 'goals';
+async function loadGoals(){
+  let raw = null;
+  if(hasCloudStorage){
+    try{
+      const res = await window.storage.get(scopedKey(GOALS_KEY), false);
+      raw = res && res.value ? res.value : null;
+    }catch(e){ /* fall through */ }
+  }
+  if(raw === null){
+    try{ raw = localStorage.getItem('running_log_' + scopedKey(GOALS_KEY)); }catch(e){ /* ignore */ }
+  }
+  goals = { longTerm:'', shortTerm:'' };
+  if(raw){
+    try{ goals = JSON.parse(raw) || { longTerm:'', shortTerm:'' }; }catch(e){ /* ignore */ }
+  }
+  document.getElementById('goalLongTerm').value = goals.longTerm || '';
+  document.getElementById('goalShortTerm').value = goals.shortTerm || '';
+}
+async function saveGoals(){
+  const payload = JSON.stringify(goals);
+  if(hasCloudStorage){
+    try{ await window.storage.set(scopedKey(GOALS_KEY), payload, false); return; }catch(e){ /* fall through */ }
+  }
+  try{ localStorage.setItem('running_log_' + scopedKey(GOALS_KEY), payload); }catch(e){ /* ignore */ }
+}
+let goalSaveTimer = null;
+function scheduleGoalSave(){
+  clearTimeout(goalSaveTimer);
+  goalSaveTimer = setTimeout(()=>{
+    goals.longTerm = document.getElementById('goalLongTerm').value;
+    goals.shortTerm = document.getElementById('goalShortTerm').value;
+    saveGoals();
+  }, 500);
+}
+document.getElementById('goalLongTerm').addEventListener('input', scheduleGoalSave);
+document.getElementById('goalShortTerm').addEventListener('input', scheduleGoalSave);
+
+// ---- profiles ----
+const PROFILES_KEY = 'profiles';
+async function loadProfilesConfig(){
+  let raw = null;
+  if(hasCloudStorage){
+    try{ const res = await window.storage.get(PROFILES_KEY, false); raw = res && res.value ? res.value : null; }catch(e){ /* fall through */ }
+  }
+  if(raw === null){
+    try{ raw = localStorage.getItem('running_log_' + PROFILES_KEY); }catch(e){ /* ignore */ }
+  }
+  if(raw){
+    try{
+      const cfg = JSON.parse(raw);
+      if(cfg && cfg.profileList && cfg.profileList.length){
+        profileList = cfg.profileList;
+        activeProfile = cfg.activeProfile && profileList.includes(cfg.activeProfile) ? cfg.activeProfile : profileList[0];
+      }
+    }catch(e){ /* ignore */ }
+  }
+}
+async function saveProfilesConfig(){
+  const payload = JSON.stringify({ profileList, activeProfile });
+  if(hasCloudStorage){
+    try{ await window.storage.set(PROFILES_KEY, payload, false); return; }catch(e){ /* fall through */ }
+  }
+  try{ localStorage.setItem('running_log_' + PROFILES_KEY, payload); }catch(e){ /* ignore */ }
+}
+
+async function loadProfileData(){
+  customCategories = []; extraItems = {}; customSurfaces = []; customShoes = [];
+  entries = []; conditions = {}; goals = { longTerm:'', shortTerm:'' };
+
+  await loadMenuConfig();
+  buildCategorySelect();
+  currentCategory = 'Run';
+  document.getElementById('categorySelect').value = 'Run';
+  buildMenuSelectFor('Run');
+  buildSurfaceSelect();
+  buildShoeSelect();
+
+  await loadEntries();
+  await loadConditions();
+  await loadGoals();
+  await loadPlan();
+  updateBackupText();
+
+  document.getElementById('profileNameLabel').textContent = activeProfile;
+  renderDashboard();
+  renderColorBreakdown();
+  renderPbTable();
+  renderCalendar();
+}
+
+function renderProfileListContent(){
+  const el = document.getElementById('profileListContent');
+  el.innerHTML = '';
+  profileList.forEach(name=>{
+    const row = document.createElement('div');
+    row.className = 'day-row';
+    const isActive = (name === activeProfile);
+    row.innerHTML = `
+      <div class="mid-col">
+        <span class="menu-chip" style="background:${isActive ? 'var(--accent)' : 'var(--surface-2)'}; color:${isActive ? 'var(--accent-text)' : 'var(--text)'};"></span>
+      </div>
+      <div class="right-col"></div>`;
+    row.querySelector('.menu-chip').textContent = name + (isActive ? '（使用中）' : '');
+    const rightCol = row.querySelector('.right-col');
+    if(!isActive){
+      const switchBtn = document.createElement('button');
+      switchBtn.textContent = '切り替え';
+      switchBtn.style.cssText = 'background:none;border:none;color:var(--accent);font-size:12px;text-decoration:underline;margin-right:10px;';
+      switchBtn.addEventListener('click', ()=> switchProfile(name));
+      rightCol.appendChild(switchBtn);
+    }
+    if(profileList.length > 1){
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '削除';
+      delBtn.style.cssText = 'background:none;border:none;color:var(--danger);font-size:12px;text-decoration:underline;';
+      wireDoubleConfirm(delBtn, 'タップで確定', ()=> deleteProfile(name));
+      rightCol.appendChild(delBtn);
+    }
+    el.appendChild(row);
+  });
+}
+
+async function switchProfile(name){
+  if(name === activeProfile) return;
+  activeProfile = name;
+  await saveProfilesConfig();
+  await loadProfileData();
+  renderProfileListContent();
+  showToast(`「${name}」に切り替えました`);
+}
+
+async function deleteProfile(name){
+  if(profileList.length <= 1) return;
+  const keysToClean = [STORAGE_KEY, MENU_CONFIG_KEY, CONDITIONS_KEY, GOALS_KEY, PLAN_KEY].map(k => `${k}__${name}`);
+  for(const k of keysToClean){
+    if(hasCloudStorage){
+      try{ await window.storage.delete(k, false); }catch(e){ /* ignore */ }
+    }
+    try{ localStorage.removeItem('running_log_' + k); }catch(e){ /* ignore */ }
+  }
+  profileList = profileList.filter(p => p !== name);
+  if(activeProfile === name){
+    activeProfile = profileList[0];
+    await saveProfilesConfig();
+    await loadProfileData();
+  } else {
+    await saveProfilesConfig();
+  }
+  renderProfileListContent();
+  showToast('削除しました');
+}
+
+async function confirmAddProfile(){
+  const input = document.getElementById('newProfileInput');
+  const name = input.value.trim();
+  if(!name){ showToast('プロフィール名を入力してください'); return; }
+  if(profileList.includes(name)){ showToast('同じ名前のプロフィールがあります'); return; }
+  profileList.push(name);
+  input.value = '';
+  await switchProfile(name);
+  await saveProfilesConfig();
+  renderProfileListContent();
+}
+
+document.getElementById('profileButton').addEventListener('click', ()=>{
+  renderProfileListContent();
+  document.getElementById('profileBackdrop').classList.add('open');
+});
+document.getElementById('closeProfileSheet').addEventListener('click', ()=>{
+  document.getElementById('profileBackdrop').classList.remove('open');
+});
+document.getElementById('profileBackdrop').addEventListener('click', (ev)=>{
+  if(ev.target.id==='profileBackdrop') document.getElementById('profileBackdrop').classList.remove('open');
+});
+document.getElementById('confirmAddProfile').addEventListener('click', confirmAddProfile);
+document.getElementById('newProfileInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); confirmAddProfile(); } });
+
+function buildHrvGrid(){
+  const grid = document.getElementById('condHrvGrid');
+  grid.innerHTML = '';
+  HRV_LEVELS.forEach((label, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'menu-btn';
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.dataset.idx = idx;
+    btn.addEventListener('click', ()=> selectHrv(idx));
+    grid.appendChild(btn);
+  });
+}
+function selectHrv(idx){
+  selectedHrv = idx;
+  document.getElementById('condHrvGrid').querySelectorAll('button').forEach(b=>{
+    const v = Number(b.dataset.idx);
+    b.classList.toggle('selected', v===idx);
+    b.style.background = v===idx ? HRV_COLORS[idx] : '';
+  });
+}
+
+function buildFatigueGrid(){
+  const grid = document.getElementById('condFatigueGrid');
+  grid.innerHTML = '';
+  for(let i=1;i<=10;i++){
+    const btn = document.createElement('button');
+    btn.className = 'scale-btn';
+    btn.type = 'button';
+    btn.textContent = i;
+    btn.dataset.val = i;
+    btn.addEventListener('click', ()=> selectFatigue(i));
+    grid.appendChild(btn);
+  }
+}
+function selectFatigue(i){
+  selectedFatigue = i;
+  document.getElementById('condFatigueGrid').querySelectorAll('button').forEach(b=>{
+    const v = Number(b.dataset.val);
+    b.classList.toggle('selected', v===i);
+    b.style.background = v===i ? rpeColor(v) : '';
+  });
+  document.getElementById('condFatigueHint').textContent = `${i} / 10`;
+}
+
+function renderPainRows(){
+  const container = document.getElementById('condPainRows');
+  container.innerHTML = '';
+  painRows.forEach((row, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'pain-row';
+    div.innerHTML = `
+      <div style="flex:2;">
+        <label style="font-size:11px;">部位</label>
+        <input type="text" placeholder="例：右ひざ" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size:11px;">強さ（1〜10）</label>
+        <input type="number" min="1" max="10" style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 12px; font-size:16px; font-family:inherit;">
+      </div>
+      ${painRows.length>1 ? `<button type="button" class="del-btn">✕</button>` : ''}
+    `;
+    const partInput = div.querySelector('input[type="text"]');
+    const levelInput = div.querySelector('input[type="number"]');
+    partInput.value = row.part || '';
+    levelInput.value = row.level || '';
+    partInput.addEventListener('input', ()=>{
+      painRows[idx].part = partInput.value;
+      if(idx === painRows.length-1 && partInput.value.trim() !== ''){
+        painRows.push({part:'', level:''});
+        renderPainRows();
+        const ins = container.querySelectorAll('.pain-row')[idx].querySelector('input[type="text"]');
+        ins.focus(); const L = ins.value.length; try{ ins.setSelectionRange(L, L); }catch(e){}
+      }
+    });
+    levelInput.addEventListener('input', ()=>{ painRows[idx].level = levelInput.value; });
+    const delBtn = div.querySelector('.del-btn');
+    if(delBtn){
+      delBtn.addEventListener('click', ()=>{
+        painRows.splice(idx,1);
+        if(painRows.length===0) painRows.push({part:'', level:''});
+        renderPainRows();
+      });
+    }
+    container.appendChild(div);
+  });
+}
+
+function parseTimeToMinutes(t){
+  if(!t) return null;
+  const [h,m] = t.split(':').map(Number);
+  if(isNaN(h) || isNaN(m)) return null;
+  return h*60+m;
+}
+function computeSleepTotalMin(){
+  const startStr = document.getElementById('condSleepStart').value;
+  const endStr = document.getElementById('condSleepEnd').value;
+  const napRaw = document.getElementById('condNapMin').value;
+  const nap = napRaw !== '' ? parseInt(napRaw,10) : 0;
+  const startMin = parseTimeToMinutes(startStr);
+  const endMin = parseTimeToMinutes(endStr);
+  let coreMin = null;
+  if(startMin !== null && endMin !== null){
+    let diff = endMin - startMin;
+    if(diff <= 0) diff += 24*60;
+    coreMin = diff;
+  }
+  if(coreMin === null && nap === 0) return null;
+  return (coreMin || 0) + nap;
+}
+function updateSleepTotalDisplay(){
+  const total = computeSleepTotalMin();
+  const el = document.getElementById('condSleepTotal');
+  if(total === null){
+    el.textContent = '睡眠時間：-';
+  } else {
+    const h = Math.floor(total/60);
+    const m = total%60;
+    el.textContent = `睡眠時間：${h}時間${m}分`;
+  }
+}
+['condSleepStart','condSleepEnd','condNapMin'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateSleepTotalDisplay);
+  document.getElementById(id).addEventListener('change', updateSleepTotalDisplay);
+});
+
+function openConditionSheet(dateStr){
+  editingConditionDate = dateStr;
+  const cond = conditions[dateStr] || null;
+
+  document.getElementById('condDate').value = dateStr;
+  document.getElementById('condSleepStart').value = cond && cond.sleepStart ? cond.sleepStart : '';
+  document.getElementById('condSleepEnd').value = cond && cond.sleepEnd ? cond.sleepEnd : '';
+  document.getElementById('condNapMin').value = (cond && cond.napMin != null) ? cond.napMin : '';
+  updateSleepTotalDisplay();
+
+  selectedHrv = null;
+  document.getElementById('condHrvGrid').querySelectorAll('button').forEach(b=>{ b.classList.remove('selected'); b.style.background=''; });
+  if(cond && cond.hrv != null) selectHrv(cond.hrv);
+
+  selectedFatigue = null;
+  document.getElementById('condFatigueGrid').querySelectorAll('button').forEach(b=>{ b.classList.remove('selected'); b.style.background=''; });
+  document.getElementById('condFatigueHint').textContent = '\u00a0';
+  if(cond && cond.fatigue != null) selectFatigue(cond.fatigue);
+
+  if(cond && cond.pains && cond.pains.length > 0){
+    painRows = cond.pains.map(p=>({...p}));
+    painRows.push({part:'', level:''});
+  } else {
+    painRows = [{part:'', level:''}];
+  }
+  renderPainRows();
+
+  document.getElementById('condWeight').value = (cond && cond.weight != null) ? cond.weight : '';
+  document.getElementById('condTreatment').checked = !!(cond && cond.treatment);
+
+  const delBtn = document.getElementById('deleteConditionBtn');
+  delBtn.style.display = cond ? 'block' : 'none';
+  delBtn.dataset.armed = '';
+  delBtn.textContent = 'この記録を削除';
+
+  document.getElementById('conditionBackdrop').classList.add('open');
+}
+function closeConditionSheet(){
+  document.getElementById('conditionBackdrop').classList.remove('open');
+}
+
+async function handleSaveCondition(){
+  const date = document.getElementById('condDate').value;
+  if(!date){ showToast('日付を入力してください'); return; }
+
+  const sleepStart = document.getElementById('condSleepStart').value || null;
+  const sleepEnd = document.getElementById('condSleepEnd').value || null;
+  const napRaw = document.getElementById('condNapMin').value;
+  const napMin = napRaw !== '' ? parseInt(napRaw,10) : null;
+  const sleepTotalMin = computeSleepTotalMin();
+  const weightRaw = document.getElementById('condWeight').value;
+  const weight = weightRaw !== '' ? parseFloat(weightRaw) : null;
+  const treatment = document.getElementById('condTreatment').checked;
+  const pains = painRows
+    .filter(p => p.part && p.part.trim() !== '')
+    .map(p => ({ part: p.part.trim(), level: (p.level === '' || p.level == null || isNaN(parseInt(p.level,10))) ? null : Math.min(10, Math.max(1, parseInt(p.level,10))) }));
+
+  conditions[date] = {
+    date, sleepStart, sleepEnd, napMin, sleepTotalMin,
+    hrv: selectedHrv, fatigue: selectedFatigue,
+    pains, weight, treatment
+  };
+  await saveConditions();
+  renderCalendar();
+  closeConditionSheet();
+  showToast('保存しました');
+}
+
+async function handleDeleteCondition(){
+  if(!editingConditionDate) return;
+  delete conditions[editingConditionDate];
+  await saveConditions();
+  renderCalendar();
+  closeConditionSheet();
+  showToast('削除しました');
+}
+
+
+
+document.getElementById('closeConditionSheet').addEventListener('click', closeConditionSheet);
+document.getElementById('cancelCondition').addEventListener('click', closeConditionSheet);
+document.getElementById('conditionBackdrop').addEventListener('click', (ev)=>{ if(ev.target.id==='conditionBackdrop') closeConditionSheet(); });
+document.getElementById('saveCondition').addEventListener('click', handleSaveCondition);
+wireDoubleConfirm(document.getElementById('deleteConditionBtn'), 'もう一度タップで削除確定', handleDeleteCondition);
+
+// ---- sheet ----
+function openSheet(entry, presetDate){
+  editingId = entry ? entry.id : null;
+  document.getElementById('sheetTitle').textContent = entry ? '記録を編集' : '記録を追加';
+  document.getElementById('fDate').value = entry ? entry.date : (presetDate || todayStr());
+  document.getElementById('fTimeOfDay').value = entry ? (entry.timeOfDay||'') : '';
+  document.getElementById('fDist').value = entry ? entry.distance : '';
+  document.getElementById('fRaceDistance').value = entry && entry.raceDistance ? entry.raceDistance : '';
+  document.getElementById('fComment').value = entry ? (entry.comment||'') : '';
+  document.getElementById('fTimeMin').value = (entry && entry.timeMin != null) ? entry.timeMin : '';
+  document.getElementById('fTreadSpeed').value = (entry && entry.treadSpeed != null) ? entry.treadSpeed : '';
+  document.getElementById('fIncline').value = (entry && entry.incline != null) ? entry.incline : '';
+  document.getElementById('fDrill').value = entry ? (entry.drill||'') : '';
+  document.getElementById('fUpDist').value = (entry && entry.upDist != null) ? entry.upDist : '';
+  document.getElementById('fUpTime').value = (entry && entry.upTime != null) ? entry.upTime : '';
+  document.getElementById('fDownDist').value = (entry && entry.downDist != null) ? entry.downDist : '';
+  document.getElementById('fDownTime').value = (entry && entry.downTime != null) ? entry.downTime : '';
+  document.getElementById('fPaceMin').value = (entry && entry.paceMin != null) ? entry.paceMin : '';
+  document.getElementById('fPaceSec').value = (entry && entry.paceSec != null) ? entry.paceSec : '';
+  document.getElementById('fAvgHr').value = (entry && entry.avgHr != null) ? entry.avgHr : '';
+  document.getElementById('fMaxHr').value = (entry && entry.maxHr != null) ? entry.maxHr : '';
+  document.getElementById('fSetDistance').value = entry ? (entry.setDistance||'') : '';
+  document.getElementById('fWindSprint').value = entry ? (entry.windSprint||'') : '';
+  document.getElementById('fRaceTargetTime').value = entry ? (entry.raceTargetTime||'') : '';
+  document.getElementById('fRaceResultTime').value = entry ? (entry.raceResultTime||'') : '';
+  document.getElementById('fRaceResultType').value = entry && entry.raceResultType ? entry.raceResultType : '';
+  document.getElementById('fRacePlace').value = entry ? (entry.racePlace||'') : '';
+  document.getElementById('fTargetPace').value = entry ? (entry.targetPace||'') : '';
+  document.getElementById('fActualLap').value = entry ? (entry.actualLap||'') : '';
+  document.getElementById('fLocation').value = entry ? (entry.location||'') : '';
+  document.getElementById('fWeather').value = entry && entry.weather ? entry.weather : '';
+  document.getElementById('fTemperature').value = (entry && entry.temperature != null) ? entry.temperature : '';
+  document.getElementById('fWind').value = entry && entry.wind ? entry.wind : '';
+  document.getElementById('fRepsSetsRest').value = entry ? (entry.repsSetsRest||'') : '';
+  document.getElementById('fRir').value = entry ? (entry.rir||'') : '';
+  document.getElementById('fTrainTime').value = (entry && entry.category==='トレーニング' && entry.timeMin != null) ? entry.timeMin : '';
+  liftRows = (entry && entry.lifts && entry.lifts.length) ? entry.lifts.map(l => ({ name:l.name, sets:l.sets.map(x => ({ kg:x.kg || '', reps:x.reps || '' })) })) : [newLift()];
+  renderLifts();
+  document.getElementById('detailBox').open = !!(entry && (entry.shoe || entry.location || entry.weather || entry.surface || entry.wind || entry.drill || entry.targetPace || entry.actualLap || entry.paceMin != null || entry.avgHr != null || entry.temperature != null || entry.upDist != null || entry.downDist != null));
+
+  document.getElementById('addSurfaceInline').style.display = 'none';
+  document.getElementById('addShoeInline').style.display = 'none';
+  document.getElementById('surfaceSelect').value = '';
+  document.getElementById('shoeSelect').value = '';
+  selectedSurface = entry && entry.surface ? entry.surface : null;
+  selectedShoe = entry && entry.shoe ? entry.shoe : null;
+  if(selectedSurface) document.getElementById('surfaceSelect').value = selectedSurface;
+  if(selectedShoe) document.getElementById('shoeSelect').value = selectedShoe;
+
+  selectedRpe = null;
+  document.querySelectorAll('.rpe-btn').forEach(b=>{ b.classList.remove('selected'); b.style.background=''; });
+  document.getElementById('rpeHint').textContent = '\u00a0';
+
+  selectedMenu = null;
+  document.getElementById('addCategoryInline').style.display = 'none';
+  document.getElementById('addItemInline').style.display = 'none';
+  currentCategory = entry ? (entry.category || 'Run') : 'Run';
+  const allCats = [...CATEGORY_BASE, ...customCategories];
+  buildCategorySelect();
+  if(!allCats.includes(currentCategory)){
+    const o = document.createElement('option'); o.value = currentCategory; o.textContent = currentCategory;
+    const cs = document.getElementById('categorySelect'); cs.insertBefore(o, cs.lastChild); // 削除済み種目でも維持
+  }
+  document.getElementById('categorySelect').value = currentCategory;
+  buildMenuSelectFor(currentCategory);
+  applyCategoryFieldVisibility();
+
+  if(entry){
+    if(entry.menu) selectMenuItem(entry.menu);
+    if(entry.rpe) selectRpe(entry.rpe);
+  }
+
+  const delBtn = document.getElementById('deleteEntryBtn');
+  delBtn.style.display = entry ? 'block' : 'none';
+  delBtn.dataset.armed = '';
+  delBtn.textContent = 'この記録を削除';
+  sheetDirty = false;
+  draftTarget = entry ? 'e:' + entry.id : 'n:' + (presetDate || todayStr());
+  document.getElementById('fPlanned').checked = entry ? (!!entry.planned && entry.date > todayStr()) : (document.getElementById('fDate').value > todayStr());
+  const sn = entry && entry.planSnap, hint = document.getElementById('planSnapHint');
+  if(sn){ hint.textContent = '予定：' + [sn.menu, sn.setDistance, sn.distance ? sn.distance + 'km' : '', sn.comment].filter(Boolean).join(' ・ '); hint.style.display = 'block'; }
+  else if(entry && entry.planned){ hint.textContent = '実績に直して保存すると、予定の内容がここに残ります'; hint.style.display = 'block'; }
+  else hint.style.display = 'none';
+  if(!entry && currentCategory === 'Run'){
+    const cy0 = cycleInfo(document.getElementById('fDate').value);
+    const m0 = cy0 && cy0.plan && getItemsForCategory('Run').find(x => x.toLowerCase() === cy0.plan.trim().toLowerCase());
+    if(m0) selectMenuItem(m0);
+  }
+  initAutoCalc(entry);
+  restoreDraft();
+  document.getElementById('backdrop').classList.add('open');
+}
+function closeSheet(){
+  sheetDirty = false; clearTimeout(draftTimer); clearDraft();
+  document.getElementById('backdrop').classList.remove('open');
+}
+
+let saving = false;
+async function handleSave(){
+  if(saving) return; saving = true;
+  try{ await handleSaveCore(); } finally{ saving = false; }
+}
+async function handleSaveCore(){
+  const date = document.getElementById('fDate').value;
+  const timeOfDay = document.getElementById('fTimeOfDay').value || '';
+  const isTraining = currentCategory === 'トレーニング';
+  const comment = document.getElementById('fComment').value.trim();
+  const planned = document.getElementById('fPlanned').checked;
+
+  if(!date){ showToast('日付を入力してください'); return; }
+  if(!selectedMenu){ showToast('メニューを選んでください'); return; }
+
+  let distance = 0;
+  let extraFields;
+
+  if(isTraining){
+    const repsSetsRest = document.getElementById('fRepsSetsRest').value.trim();
+    const location = document.getElementById('fLocation').value.trim();
+    const rir = document.getElementById('fRir').value.trim();
+    const trT = document.getElementById('fTrainTime').value;
+    extraFields = { repsSetsRest, location, rir, timeOfDay, timeMin: trT !== '' ? parseInt(trT,10) : null, lifts: selectedMenu === 'ウエイト' ? collectLifts() : undefined, category: currentCategory };
+  } else {
+    const isRace = (selectedMenu === 'Race');
+    const raceDistance = isRace ? (document.getElementById('fRaceDistance').value || '') : '';
+    const distRaw = document.getElementById('fDist').value;
+    distance = distRaw !== '' ? parseFloat(distRaw) : 0;
+    if(isNaN(distance) || distance < 0) distance = 0;
+
+    const paceMinRaw = document.getElementById('fPaceMin').value;
+    const paceSecRaw = document.getElementById('fPaceSec').value;
+    const avgHrRaw = document.getElementById('fAvgHr').value;
+    const maxHrRaw = document.getElementById('fMaxHr').value;
+    const paceMin = paceMinRaw !== '' ? parseInt(paceMinRaw,10) : null;
+    const paceSec = paceSecRaw !== '' ? parseInt(paceSecRaw,10) : null;
+    const avgHr = avgHrRaw !== '' ? parseInt(avgHrRaw,10) : null;
+    const maxHr = maxHrRaw !== '' ? parseInt(maxHrRaw,10) : null;
+    const setDistance = document.getElementById('fSetDistance').value.trim();
+    const windSprint = document.getElementById('fWindSprint').value.trim();
+    const raceTargetTime = isRace ? document.getElementById('fRaceTargetTime').value.trim() : '';
+    const raceResultTime = isRace ? document.getElementById('fRaceResultTime').value.trim() : '';
+    const raceResultType = isRace ? (document.getElementById('fRaceResultType').value || '') : '';
+    const racePlace = isRace ? document.getElementById('fRacePlace').value.trim() : '';
+    const targetPace = document.getElementById('fTargetPace').value.trim();
+    const actualLap = document.getElementById('fActualLap').value.trim();
+    const location = document.getElementById('fLocation').value.trim();
+    const weather = document.getElementById('fWeather').value || '';
+    const tempRaw = document.getElementById('fTemperature').value;
+    const temperature = tempRaw !== '' ? parseFloat(tempRaw) : null;
+    const wind = document.getElementById('fWind').value || '';
+    const surface = selectedSurface || '';
+    const shoe = selectedShoe || '';
+    const timeMinRaw = document.getElementById('fTimeMin').value;
+    const timeMin = timeMinRaw !== '' ? parseInt(timeMinRaw,10) : null;
+    const isTread = currentCategory === 'Run' && selectedSurface === 'トレッドミル' && selectedMenu !== 'Race';
+    const tsRaw = document.getElementById('fTreadSpeed').value, inRaw = document.getElementById('fIncline').value;
+    const treadSpeed = (isTread && tsRaw !== '') ? parseFloat(tsRaw) : null;
+    const incline = (isTread && inRaw !== '') ? parseFloat(inRaw) : null;
+    const upDownApplicable = (currentCategory === 'Run') && !isBlueOrGreenMenu(selectedMenu);
+    const upDistRaw = document.getElementById('fUpDist').value;
+    const upTimeRaw = document.getElementById('fUpTime').value;
+    const downDistRaw = document.getElementById('fDownDist').value;
+    const downTimeRaw = document.getElementById('fDownTime').value;
+    const upDist = (upDownApplicable && upDistRaw !== '') ? parseFloat(upDistRaw) : null;
+    const drill = document.getElementById('fDrill').value.trim();
+    const upTime = (upDownApplicable && upTimeRaw !== '') ? parseInt(upTimeRaw,10) : null;
+    const downDist = (upDownApplicable && downDistRaw !== '') ? parseFloat(downDistRaw) : null;
+    const downTime = (upDownApplicable && downTimeRaw !== '') ? parseInt(downTimeRaw,10) : null;
+
+    if(isRace){
+      const raceKm = RACE_DISTANCE_KM[raceDistance] || 0;
+      distance = raceKm + (upDist||0) + (downDist||0);
+    }
+
+    extraFields = { paceMin, paceSec, avgHr, maxHr, setDistance, windSprint, raceDistance, raceTargetTime, raceResultTime, raceResultType, racePlace, targetPace, actualLap, location, surface, shoe, weather, temperature, wind, timeMin, upDist, upTime, downDist, downTime, drill, timeOfDay, treadSpeed, incline, category: currentCategory };
+    if(selectedMenu === 'Off'){ distance = 0; extraFields = { timeOfDay, category: currentCategory }; }
+  }
+
+  if(editingId){
+    const idx = entries.findIndex(e=>e.id===editingId);
+    if(idx>-1){ const old = entries[idx]; entries[idx] = { id: old.id, planned, planSnap: (old.planned && !planned) ? { menu: old.menu, distance: old.distance, setDistance: old.setDistance, comment: old.comment } : old.planSnap, date, distance, rpe: (isTraining || selectedMenu === 'Off') ? null : selectedRpe, menu: selectedMenu, comment, ...extraFields}; }
+  } else {
+    entries.push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,7), planned, date, distance, rpe: (isTraining || selectedMenu === 'Off') ? null : selectedRpe, menu: selectedMenu, comment, ...extraFields });
+  }
+  await saveEntries();
+  renderDashboard();
+  renderColorBreakdown();
+  renderPbTable();
+  renderCalendar();
+  closeSheet();
+  showToast('保存しました');
+}
+
+async function handleDelete(){
+  if(!editingId) return;
+  entries = entries.filter(e=>e.id!==editingId);
+  await saveEntries();
+  renderDashboard();
+  renderColorBreakdown();
+  renderPbTable();
+  renderCalendar();
+  closeSheet();
+  showToast('削除しました');
+}
+
+function wireDoubleConfirm(btn, confirmText, action){
+  btn.addEventListener('click', ()=>{
+    if(btn.dataset.armed === '1'){
+      btn.dataset.armed = '';
+      btn.textContent = btn.dataset.original;
+      action();
+    } else {
+      btn.dataset.original = btn.textContent;
+      btn.dataset.armed = '1';
+      btn.textContent = confirmText;
+      clearTimeout(Number(btn.dataset.timer)||0);
+      const t = setTimeout(()=>{ btn.dataset.armed=''; btn.textContent = btn.dataset.original; }, 3000);
+      btn.dataset.timer = t;
+    }
+  });
+}
+
+document.getElementById('closeSheet').addEventListener('click', requestCloseSheet);
+document.getElementById('cancelEntry').addEventListener('click', requestCloseSheet);
+document.getElementById('backdrop').addEventListener('click', (ev)=>{ if(ev.target.id==='backdrop') requestCloseSheet(); });
+document.getElementById('saveEntry').addEventListener('click', handleSave);
+wireDoubleConfirm(document.getElementById('deleteEntryBtn'), 'もう一度タップで削除確定', handleDelete);
+
+document.getElementById('prevMonth').addEventListener('click', ()=>{
+  viewMonth--;
+  if(viewMonth<0){ viewMonth=11; viewYear--; }
+  renderCalendar();
+  renderColorBreakdown();
+});
+document.getElementById('nextMonth').addEventListener('click', ()=>{
+  viewMonth++;
+  if(viewMonth>11){ viewMonth=0; viewYear++; }
+  renderCalendar();
+  renderColorBreakdown();
+});
+
+function switchTab(tab){
+  const views = { calendar:'calendarView', data:'dataView', journal:'journalView' };
+  const btns = { calendar:'tabCalendarBtn', data:'tabDataBtn', journal:'tabJournalBtn' };
+  Object.keys(views).forEach(k=>{
+    document.getElementById(views[k]).style.display = (k === tab) ? 'block' : 'none';
+    document.getElementById(btns[k]).classList.toggle('active', k === tab);
+  });
+  document.getElementById('monthNav').style.display = (tab === 'journal') ? 'none' : 'flex';
+  if(tab === 'journal') renderJournal();
+}
+document.getElementById('tabCalendarBtn').addEventListener('click', ()=> switchTab('calendar'));
+document.getElementById('tabDataBtn').addEventListener('click', ()=> switchTab('data'));
+
+function lastBackupKey(){ return 'running_log_lastBackup__' + activeProfile; }
+function daysSinceBackup(){
+  try{ const v = localStorage.getItem(lastBackupKey()); return v ? Math.floor((Date.now() - new Date(v).getTime()) / 86400000) : null; }catch(e){ return null; }
+}
+function updateBackupText(){
+  const d = daysSinceBackup();
+  document.getElementById('lastBackupText').textContent = d === null ? 'まだ書き出していません' : `最後の書き出し：${d === 0 ? '今日' : d + '日前'}`;
+}
+function markBackup(){ try{ localStorage.setItem(lastBackupKey(), new Date().toISOString()); }catch(e){} updateBackupText(); }
+function buildBackup(){
+  return { app:'running-log', version:1, profile:activeProfile, exportedAt:new Date().toISOString(),
+    entries, conditions, goals, plan, menuConfig:{ customCategories, extraItems, customSurfaces, customShoes } };
+}
+function backupName(){ return `running-log_${activeProfile}_${todayStr()}.json`; }
+function exportData(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(buildBackup())], {type:'application/json'}));
+  a.download = backupName();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  markBackup(); showToast('ダウンロードに保存しました');
+}
+async function shareBackup(){
+  const file = new File([JSON.stringify(buildBackup())], backupName(), { type:'application/json' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file], title:'練習日誌バックアップ' }); markBackup(); }catch(e){ /* キャンセル */ }
+  } else showToast('この端末では共有できません。書き出しを使ってください');
+}
+document.getElementById('shareBtn').addEventListener('click', shareBackup);
+if(!(navigator.share && navigator.canShare)) document.getElementById('shareBtn').style.display = 'none';
+setTimeout(() => {
+  const d = daysSinceBackup();
+  if(entries.length && (d === null || d >= 7)) showToast(d === null ? 'バックアップ未実施です（👤→書き出し）' : `バックアップから${d}日たちました（👤→書き出し）`);
+}, 3000);
+
+let deferredInstall = null;
+function isStandalone(){ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function updateInstallUI(){
+  const btn = document.getElementById('installBtn'), hint = document.getElementById('installHint');
+  if(isStandalone()){ btn.style.display = 'none'; hint.textContent = 'ホーム画面のアプリとして開いています'; return; }
+  btn.style.display = deferredInstall ? 'block' : 'none';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  hint.textContent = deferredInstall ? '' : (ios ? 'Safariの共有ボタン →「ホーム画面に追加」で追加できます' : 'Chromeのメニュー（⋮）→「ホーム画面に追加」または「アプリをインストール」');
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; updateInstallUI(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallUI(); showToast('ホーム画面に追加しました'); });
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall = null; updateInstallUI();
+});
+updateInstallUI();
+async function importData(file){
+  try{
+    const d = JSON.parse(await file.text());
+    if(!d || d.app !== 'running-log' || !Array.isArray(d.entries)) throw new Error('bad file');
+    const map = new Map(entries.map(e => [e.id, e]));
+    d.entries.forEach(e => { if(e && e.id) map.set(e.id, e); }); // 同じidは読み込み側を優先
+    entries = [...map.values()];
+    conditions = { ...conditions, ...(d.conditions || {}) };
+    if(d.goals && !goals.longTerm && !goals.shortTerm) goals = d.goals;
+    if(d.plan && !(plan.phases || []).length) plan = { ...plan, ...d.plan };
+    const m = d.menuConfig || {};
+    customCategories = [...new Set([...customCategories, ...(m.customCategories || [])])];
+    Object.keys(m.extraItems || {}).forEach(k => { extraItems[k] = [...new Set([...(extraItems[k] || []), ...m.extraItems[k]])]; });
+    customSurfaces = [...new Set([...customSurfaces, ...(m.customSurfaces || [])])];
+    customShoes = [...new Set([...customShoes, ...(m.customShoes || [])])];
+    await saveEntries(); await saveConditions(); await saveGoals(); await savePlan(); await saveMenuConfig();
+    await loadProfileData();
+    showToast(`読み込みました（${d.entries.length}件）`);
+  }catch(e){ showToast('読み込みに失敗しました'); }
+}
+document.getElementById('exportBtn').addEventListener('click', exportData);
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e)=>{ const f = e.target.files[0]; if(f) importData(f); e.target.value = ''; });
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+let sheetDirty = false, draftTarget = '', draftTimer = null, journalLimit = 50;
+function draftKey(){ return 'running_log_draft__' + activeProfile; }
+function saveDraft(){
+  if(!document.getElementById('backdrop').classList.contains('open')) return;
+  try{
+    const v = document.getElementById('fComment').value;
+    if(v.trim()) localStorage.setItem(draftKey(), JSON.stringify({ target: draftTarget, comment: v }));
+    else localStorage.removeItem(draftKey());
+  }catch(e){}
+}
+function clearDraft(){ try{ localStorage.removeItem(draftKey()); }catch(e){} }
+function restoreDraft(){
+  try{
+    const d = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+    const ta = document.getElementById('fComment');
+    if(d && d.target === draftTarget && d.comment && d.comment !== ta.value){
+      ta.value = d.comment; sheetDirty = true; showToast('書きかけのコメントを復元しました');
+    }
+  }catch(e){}
+}
+function requestCloseSheet(){
+  if(sheetDirty && !confirm('書きかけの内容があります。破棄して閉じますか？')) return;
+  closeSheet();
+}
+(function(){
+  const bd = document.getElementById('backdrop');
+  bd.addEventListener('input', (ev)=>{
+    sheetDirty = true;
+    if(ev.target.id === 'fComment'){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
+  });
+  bd.addEventListener('change', ()=>{ sheetDirty = true; });
+  bd.addEventListener('click', (ev)=>{ if(ev.target.closest && ev.target.closest('.rpe-btn')) sheetDirty = true; });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) saveDraft(); });
+
+  const box = document.getElementById('commentChips');
+  ['良かった点','課題','次に意識すること','体の感覚'].forEach(h=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = '＋' + h;
+    b.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;padding:6px 10px;font-size:12px;';
+    b.addEventListener('click', ()=>{
+      const ta = document.getElementById('fComment'), v = ta.value;
+      ta.value = (v ? v.replace(/\n*$/, '\n\n') : '') + '【' + h + '】\n';
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    box.appendChild(b);
+  });
+})();
+
+function journalText(e){
+  return [e.date, e.title, (e.lifts || []).map(l => l.name).join(' '), e.menu, e.timeOfDay, e.setDistance, e.windSprint, e.drill, e.location, e.weather, e.surface, e.shoe, e.targetPace, e.actualLap, e.repsSetsRest, e.comment].filter(Boolean).join(' ').toLowerCase();
+}
+function renderJournal(){
+  const terms = document.getElementById('journalSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const revs = Object.entries(plan.reviews || {}).map(([k, v]) => ({ review:true, id:k, date:v.end, title:v.title, start:v.start, end:v.end, comment:v.text }));
+  const hit = [...entries, ...revs].filter(e => terms.length ? terms.every(t => journalText(e).includes(t)) : !!(e.comment && e.comment.trim()))
+    .sort((a,b)=> b.date.localeCompare(a.date));
+  const shown = hit.slice(0, journalLimit);
+  document.getElementById('journalCount').textContent = terms.length ? `${hit.length}件ヒット` : `コメントのある記録 ${hit.length}件`;
+  const el = document.getElementById('journalList');
+  if(!hit.length){ el.innerHTML = '<div class="empty" style="padding:16px 0;">該当する記録がありません</div>'; return; }
+  const dow = ['日','月','火','水','木','金','土'];
+  el.innerHTML = shown.map(e=>{
+    if(e.review) return `<section class="block j-item" style="border-color:var(--accent);" onclick="openReview('${e.id}', '${escapeHtml(e.title)}', '${e.start}', '${e.end}')"><div class="j-head"><span class="j-date">振り返り：${escapeHtml(e.title)}</span></div><div class="j-meta">${md(e.start)}〜${md(e.end)}</div><div class="j-text">${escapeHtml(e.comment)}</div></section>`;
+    const d = new Date(e.date + 'T00:00:00'), cat = e.category || 'Run';
+    const tod = TIME_OF_DAY_ABBR[e.timeOfDay];
+    const label = (e.planned ? '予定：' : '') + (e.menu || '') + (tod ? `(${tod})` : '');
+    const meta = [];
+    const km = cat === 'Run' ? entryRunKm(e) : Number(e.distance || 0);
+    if(km > 0) meta.push(km.toFixed(1) + 'km');
+    if(e.paceMin != null && e.paceSec != null) meta.push(`${e.paceMin}:${String(e.paceSec).padStart(2,'0')}/km`);
+    if(e.rpe) meta.push('RPE ' + e.rpe);
+    if(e.treadSpeed) meta.push(`${e.treadSpeed}km/h` + (e.incline ? ` 傾斜${e.incline}%` : ''));
+    if(e.setDistance) meta.push(e.setDistance);
+    if(e.lifts && e.lifts.length) meta.push(liftSummary(e));
+    return `<section class="block j-item" onclick="openEntryById('${e.id}')">
+      <div class="j-head"><span class="j-date">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${dow[d.getDay()]}）</span><span class="menu-chip" style="background:${colorForItem(cat, e.menu)};">${escapeHtml(label)}</span></div>
+      ${meta.length ? `<div class="j-meta">${escapeHtml(meta.join(' ・ '))}</div>` : ''}
+      ${e.comment ? `<div class="j-text">${escapeHtml(e.comment)}</div>` : ''}
+    </section>`;
+  }).join('') + (hit.length > shown.length ? '<button class="btn-secondary" onclick="journalLimit+=50;renderJournal()">さらに表示</button>' : '');
+}
+document.getElementById('journalSearch').addEventListener('input', ()=>{ journalLimit = 50; renderJournal(); });
+document.getElementById('tabJournalBtn').addEventListener('click', ()=> switchTab('journal'));
+
+const PHASES = [
+  { name:'基礎期', short:'基礎', color:'#4fc3a1' }, { name:'特異期', short:'特異', color:'#ff9f45' },
+  { name:'統合期', short:'統合', color:'#c792ea' }, { name:'調整期', short:'調整', color:'#64d9e8' },
+  { name:'試合期', short:'試合', color:'#ffd54f' }, { name:'準備期', short:'準備', color:'#8a94a6' }
+];
+const PLAN_KEY = 'plan';
+let plan = { phases:[], cycleLen:7, cycleStart:'', cyclePlan:[], races:[], reviews:{} };
+let editingPhaseId = null;
+async function loadPlan(){
+  let raw = null;
+  if(hasCloudStorage){ try{ const r = await window.storage.get(scopedKey(PLAN_KEY), false); raw = r && r.value ? r.value : null; }catch(e){} }
+  if(raw === null){ try{ raw = localStorage.getItem('running_log_' + scopedKey(PLAN_KEY)); }catch(e){} }
+  plan = { phases:[], cycleLen:7, cycleStart:'', cyclePlan:[], races:[], reviews:{} };
+  if(raw){ try{ plan = { ...plan, ...JSON.parse(raw) }; }catch(e){} }
+}
+async function savePlan(){
+  const p = JSON.stringify(plan);
+  if(hasCloudStorage){ try{ await window.storage.set(scopedKey(PLAN_KEY), p, false); return; }catch(e){} }
+  try{ localStorage.setItem('running_log_' + scopedKey(PLAN_KEY), p); }catch(e){ showToast('保存に失敗しました'); }
+}
+function dayNum(ds){ const [y,m,d] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m-1, d) / 86400000); }
+function dayStr(n){ return new Date(n * 86400000).toISOString().slice(0,10); }
+function md(ds){ return `${+ds.slice(5,7)}/${+ds.slice(8,10)}`; }
+function phaseForDate(ds){
+  let best = null;
+  plan.phases.forEach(p => { if(p.start <= ds && ds <= p.end && (!best || p.start > best.start)) best = p; }); // 重なる場合は開始が新しい方
+  if(!best) return null;
+  const t = PHASES.find(x => x.name === best.type) || PHASES[0];
+  return { ...best, color:t.color, short:t.short };
+}
+function cycleInfo(ds){
+  if(!plan.cycleStart) return null;
+  const N = Number(plan.cycleLen) || 7, diff = dayNum(ds) - dayNum(plan.cycleStart);
+  const idx = ((diff % N) + N) % N;
+  return { idx, idxPlus: idx + 1, no: Math.floor(diff / N) + 1, plan: (plan.cyclePlan || [])[idx] || '' };
+}
+function rangeStats(a, b){
+  let km = 0, n = 0;
+  entries.forEach(e => {
+    if(e.date < a || e.date > b || e.menu === 'Off' || e.planned) return;
+    n++; if((e.category || 'Run') === 'Run') km += entryRunKm(e);
+  });
+  return { km, n };
+}
+function renderPlanUI(){
+  const today = todayStr(), ph = phaseForDate(today), cy = cycleInfo(today), N = Number(plan.cycleLen) || 7;
+  const bits = [];
+  if(ph) bits.push(`${escapeHtml(ph.type)} ${dayNum(today) - dayNum(ph.start) + 1}/${dayNum(ph.end) - dayNum(ph.start) + 1}日目`);
+  if(cy && cy.no >= 1) bits.push(`サイクル${cy.no}・${cy.idxPlus}/${N}日目`);
+  const nr = (plan.races || []).filter(r => r.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if(nr){ const dd = dayNum(nr.date) - dayNum(today); bits.push(escapeHtml(nr.name || 'レース') + (dd === 0 ? '当日' : `まであと${dd}日`)); }
+  document.getElementById('planBanner').innerHTML = bits.length
+    ? `<span style="width:10px;height:10px;border-radius:50%;flex:none;background:${ph ? ph.color : 'var(--rest)'};"></span><span style="flex:1;">${bits.join(' ・ ')}</span><span style="color:var(--text-dim);font-size:12px;">計画 ›</span>`
+    : `<span style="flex:1;color:var(--text-dim);">期分け・サイクルを設定する</span><span style="color:var(--text-dim);font-size:12px;">›</span>`;
+  const el = document.getElementById('cycleSummary');
+  if(!cy || cy.no < 1){ el.innerHTML = `<div class="empty" style="padding:8px 0;">${plan.cycleStart ? 'サイクル開始日より前です' : 'サイクルが未設定です'}</div>`; return; }
+  let html = '';
+  for(let k = 0; k < 6 && cy.no - k >= 1; k++){
+    const no = cy.no - k, st = dayNum(plan.cycleStart) + (no - 1) * N, a = dayStr(st), b = dayStr(st + N - 1), r = rangeStats(a, b);
+    html += `<div class="day-row" style="cursor:pointer;" onclick="openReview('c:${a}', 'C${no}', '${a}', '${b}')"><div class="date-col" style="width:44px;">C${no}</div><div class="mid-col"><span class="comment-hint">${md(a)}〜${md(b)}${k === 0 ? '（今）' : ''}${plan.reviews['c:' + a] ? ' 📝' : ''}</span></div><div class="right-col" style="min-width:90px;">${r.km.toFixed(1)}km<span class="rpe">${r.n}回</span></div></div>`;
+  }
+  el.innerHTML = html;
+}
+function renderCyclePlanInputs(n, vals){
+  const box = document.getElementById('cyclePlanInputs'); box.innerHTML = '';
+  for(let i = 0; i < n; i++){
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;';
+    row.innerHTML = `<span style="width:28px;font-size:12px;color:var(--text-dim);">D${i+1}</span><input type="text" placeholder="例：Interval / Jog / Off">`;
+    row.querySelector('input').value = vals[i] || '';
+    box.appendChild(row);
+  }
+}
+function resetPhaseForm(){
+  editingPhaseId = null;
+  const last = plan.phases.reduce((m, p) => p.end > m ? p.end : m, '');
+  const st = last ? dayStr(dayNum(last) + 1) : todayStr();
+  document.getElementById('phaseType').value = PHASES[0].name;
+  document.getElementById('phaseStart').value = st;
+  document.getElementById('phaseEnd').value = dayStr(dayNum(st) + 27);
+  document.getElementById('phaseNote').value = '';
+  document.getElementById('phaseFormTitle').textContent = '期を追加';
+  document.getElementById('savePhase').textContent = '追加';
+  document.getElementById('cancelPhaseEdit').style.display = 'none';
+}
+function renderPhaseList(){
+  const el = document.getElementById('phaseList'); el.innerHTML = '';
+  if(!plan.phases.length){ el.innerHTML = '<div class="empty" style="padding:8px 0;">まだ期分けがありません</div>'; return; }
+  plan.phases.forEach(p => {
+    const t = PHASES.find(x => x.name === p.type) || PHASES[0], days = dayNum(p.end) - dayNum(p.start) + 1;
+    const row = document.createElement('div'); row.className = 'day-row'; row.style.alignItems = 'flex-start';
+    row.innerHTML = `<div class="mid-col" style="flex-direction:column;align-items:flex-start;gap:4px;"><span class="menu-chip" style="background:${t.color};cursor:default;">${escapeHtml(p.type)}</span><span class="comment-hint" style="white-space:normal;">${md(p.start)}〜${md(p.end)}（${days}日）・${rangeStats(p.start, p.end).km.toFixed(1)}km${p.note ? ' ・ ' + escapeHtml(p.note) : ''}</span></div><div class="right-col" style="min-width:90px;"></div>`;
+    const rc = row.querySelector('.right-col');
+    const eb = document.createElement('button'); eb.textContent = '編集';
+    eb.style.cssText = 'background:none;border:none;color:var(--accent);font-size:12px;text-decoration:underline;margin-right:10px;';
+    eb.addEventListener('click', () => {
+      editingPhaseId = p.id;
+      document.getElementById('phaseType').value = p.type; document.getElementById('phaseStart').value = p.start;
+      document.getElementById('phaseEnd').value = p.end; document.getElementById('phaseNote').value = p.note || '';
+      document.getElementById('phaseFormTitle').textContent = '期を編集'; document.getElementById('savePhase').textContent = '更新';
+      document.getElementById('cancelPhaseEdit').style.display = 'block';
+    });
+    const db = document.createElement('button'); db.textContent = '削除';
+    db.style.cssText = 'background:none;border:none;color:var(--danger);font-size:12px;text-decoration:underline;';
+    wireDoubleConfirm(db, 'タップで確定', async () => {
+      plan.phases = plan.phases.filter(x => x.id !== p.id); await savePlan(); resetPhaseForm(); renderPhaseList(); renderCalendar();
+    });
+    const rb = document.createElement('button'); rb.textContent = plan.reviews['p:' + p.id] ? '振り返り📝' : '振り返り';
+    rb.style.cssText = 'background:none;border:none;color:var(--accent);font-size:12px;text-decoration:underline;';
+    rb.addEventListener('click', () => openReview('p:' + p.id, p.type, p.start, p.end));
+    rc.style.cssText += 'display:flex;flex-direction:column;align-items:flex-end;gap:6px;';
+    rc.appendChild(rb); rc.appendChild(eb); rc.appendChild(db); el.appendChild(row);
+  });
+}
+function openPlanSheet(){
+  const ls = document.getElementById('cycleLenSelect');
+  if(!ls.options.length) for(let i = 5; i <= 10; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i + '日'; ls.appendChild(o); }
+  const pt = document.getElementById('phaseType');
+  if(!pt.options.length) PHASES.forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name; pt.appendChild(o); });
+  const n = Number(plan.cycleLen) || 7;
+  ls.value = String(n);
+  document.getElementById('cycleStartInput').value = plan.cycleStart || todayStr();
+  renderCyclePlanInputs(n, plan.cyclePlan || []);
+  resetPhaseForm(); renderPhaseList();
+  const rd = document.getElementById('raceDist');
+  if(!rd.options.length) ['', ...RACE_DISTANCE_ORDER].forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v || '未指定'; rd.appendChild(o); });
+  resetRaceForm(); renderRaceList();
+  document.getElementById('planBackdrop').classList.add('open');
+}
+document.getElementById('cycleLenSelect').addEventListener('change', (e) => {
+  const vals = [...document.querySelectorAll('#cyclePlanInputs input')].map(i => i.value);
+  renderCyclePlanInputs(Number(e.target.value), vals);
+});
+document.getElementById('saveCycle').addEventListener('click', async () => {
+  const start = document.getElementById('cycleStartInput').value;
+  if(!start){ showToast('1日目の日付を入力してください'); return; }
+  plan.cycleLen = Number(document.getElementById('cycleLenSelect').value);
+  plan.cycleStart = start;
+  plan.cyclePlan = [...document.querySelectorAll('#cyclePlanInputs input')].map(i => i.value.trim());
+  await savePlan(); renderCalendar(); showToast('サイクルを保存しました');
+});
+document.getElementById('savePhase').addEventListener('click', async () => {
+  const type = document.getElementById('phaseType').value, start = document.getElementById('phaseStart').value, end = document.getElementById('phaseEnd').value;
+  if(!start || !end){ showToast('開始日と終了日を入力してください'); return; }
+  if(end < start){ showToast('終了日は開始日以降にしてください'); return; }
+  const note = document.getElementById('phaseNote').value.trim();
+  if(editingPhaseId){ plan.phases = plan.phases.map(p => p.id === editingPhaseId ? { ...p, type, start, end, note } : p); }
+  else plan.phases.push({ id: 'p' + Date.now().toString(36), type, start, end, note });
+  plan.phases.sort((a, b) => a.start.localeCompare(b.start));
+  await savePlan(); resetPhaseForm(); renderPhaseList(); renderCalendar(); showToast('保存しました');
+});
+document.getElementById('cancelPhaseEdit').addEventListener('click', resetPhaseForm);
+document.getElementById('planBanner').addEventListener('click', openPlanSheet);
+document.getElementById('openPlanBtn2').addEventListener('click', openPlanSheet);
+document.getElementById('closePlan').addEventListener('click', () => document.getElementById('planBackdrop').classList.remove('open'));
+document.getElementById('planBackdrop').addEventListener('click', (ev) => { if(ev.target.id === 'planBackdrop') ev.target.classList.remove('open'); });
+
+let editingRaceId = null, reviewKey = null, reviewMeta = null;
+function resetRaceForm(){
+  editingRaceId = null;
+  ['raceName','raceTarget','raceDate','raceDist'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('saveRace').textContent = 'レースを追加';
+  document.getElementById('cancelRaceEdit').style.display = 'none';
+}
+function renderRaceList(){
+  const el = document.getElementById('raceList'); el.innerHTML = '';
+  const races = (plan.races || []).slice().sort((a, b) => a.date.localeCompare(b.date)), today = todayStr();
+  if(!races.length){ el.innerHTML = '<div class="empty" style="padding:8px 0;">まだレースがありません</div>'; return; }
+  races.forEach(r => {
+    const dd = dayNum(r.date) - dayNum(today);
+    const row = document.createElement('div'); row.className = 'day-row'; row.style.alignItems = 'flex-start';
+    row.innerHTML = `<div class="mid-col" style="flex-direction:column;align-items:flex-start;gap:4px;"><span class="menu-chip" style="background:var(--race);cursor:default;">${escapeHtml(r.name || 'レース')}</span><span class="comment-hint" style="white-space:normal;">${r.date.replace(/-/g,'/')}${r.dist ? ' ・ ' + escapeHtml(r.dist) : ''}${r.target ? ' ・ 目標 ' + escapeHtml(r.target) : ''} ・ ${dd > 0 ? 'あと' + dd + '日' : dd === 0 ? '当日' : '終了'}</span></div><div class="right-col" style="min-width:90px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;"></div>`;
+    const rc = row.querySelector('.right-col');
+    const eb = document.createElement('button'); eb.textContent = '編集';
+    eb.style.cssText = 'background:none;border:none;color:var(--accent);font-size:12px;text-decoration:underline;';
+    eb.addEventListener('click', () => {
+      editingRaceId = r.id;
+      document.getElementById('raceName').value = r.name || ''; document.getElementById('raceDate').value = r.date;
+      document.getElementById('raceDist').value = r.dist || ''; document.getElementById('raceTarget').value = r.target || '';
+      document.getElementById('saveRace').textContent = 'レースを更新'; document.getElementById('cancelRaceEdit').style.display = 'block';
+    });
+    const db = document.createElement('button'); db.textContent = '削除';
+    db.style.cssText = 'background:none;border:none;color:var(--danger);font-size:12px;text-decoration:underline;';
+    wireDoubleConfirm(db, 'タップで確定', async () => { plan.races = plan.races.filter(x => x.id !== r.id); await savePlan(); resetRaceForm(); renderRaceList(); renderCalendar(); });
+    rc.appendChild(eb); rc.appendChild(db); el.appendChild(row);
+  });
+}
+document.getElementById('saveRace').addEventListener('click', async () => {
+  const date = document.getElementById('raceDate').value;
+  if(!date){ showToast('レースの日付を入力してください'); return; }
+  const v = { name: document.getElementById('raceName').value.trim(), date, dist: document.getElementById('raceDist').value, target: document.getElementById('raceTarget').value.trim() };
+  if(editingRaceId) plan.races = plan.races.map(r => r.id === editingRaceId ? { ...r, ...v } : r);
+  else plan.races.push({ id: 'r' + Date.now().toString(36), ...v });
+  await savePlan(); resetRaceForm(); renderRaceList(); renderCalendar(); showToast('保存しました');
+});
+document.getElementById('cancelRaceEdit').addEventListener('click', resetRaceForm);
+
+function openReview(key, title, start, end){
+  reviewKey = key; reviewMeta = { title, start, end };
+  const r = rangeStats(start, end), today = todayStr();
+  const left = entries.filter(e => e.planned && e.date >= start && e.date <= end && e.date <= today).length;
+  document.getElementById('reviewTitle').textContent = title + ' の振り返り';
+  document.getElementById('reviewStats').textContent = `${md(start)}〜${md(end)} ・ ${r.km.toFixed(1)}km ・ ${r.n}回` + (left ? ` ・ 予定のまま ${left}件` : '');
+  document.getElementById('reviewText').value = (plan.reviews[key] && plan.reviews[key].text) || '';
+  document.getElementById('reviewBackdrop').classList.add('open');
+}
+function closeReview(){ document.getElementById('reviewBackdrop').classList.remove('open'); }
+document.getElementById('saveReview').addEventListener('click', async () => {
+  const text = document.getElementById('reviewText').value.trim();
+  if(text) plan.reviews[reviewKey] = { ...reviewMeta, text }; else delete plan.reviews[reviewKey];
+  await savePlan(); closeReview(); renderCalendar(); showToast('保存しました');
+});
+document.getElementById('closeReview').addEventListener('click', closeReview);
+document.getElementById('cancelReview').addEventListener('click', closeReview);
+document.getElementById('reviewBackdrop').addEventListener('click', (ev) => { if(ev.target.id === 'reviewBackdrop') closeReview(); });
+
+let liftRows = [];
+const COMMON_LIFTS = ['スクワット','デッドリフト','ベンチプレス','ハングクリーン','ルーマニアンデッドリフト','ブルガリアンスクワット','ランジ','ヒップスラスト','カーフレイズ','懸垂','レッグプレス'];
+function newLift(){ return { name:'', sets:[{ kg:'', reps:'' }] }; }
+function liftVolume(sets){ return sets.reduce((v, x) => v + (parseFloat(x.kg) || 0) * (parseInt(x.reps, 10) || 0), 0); }
+function collectLifts(){
+  return liftRows.map(l => ({
+    name: l.name.trim(),
+    sets: l.sets.map(x => ({ kg: parseFloat(x.kg) || 0, reps: parseInt(x.reps, 10) || 0 })).filter(x => x.kg > 0 || x.reps > 0)
+  })).filter(l => l.name && l.sets.length);
+}
+function liftSummary(e){
+  const L = e.lifts, vol = L.reduce((v, l) => v + liftVolume(l.sets), 0);
+  return `${L[0].name}${L.length > 1 ? ` ほか${L.length - 1}種目` : ''}・総量${Math.round(vol)}kg`;
+}
+function lastLift(name){
+  const nm = name.trim(), d = document.getElementById('fDate').value;
+  if(!nm) return null;
+  let best = null;
+  entries.forEach(e => {
+    if(e.planned || !e.lifts || e.date >= d) return;
+    const l = e.lifts.find(x => x.name === nm);
+    if(l && (!best || e.date > best.date)) best = { date: e.date, text: l.sets.map(x => `${x.kg}×${x.reps}`).join(', ') + '（kg×回）' };
+  });
+  return best;
+}
+function renderLifts(){
+  document.getElementById('liftNames').innerHTML = [...new Set([...COMMON_LIFTS, ...entries.flatMap(e => (e.lifts || []).map(l => l.name))])].map(n => `<option value="${escapeHtml(n)}">`).join('');
+  const box = document.getElementById('liftList'); box.innerHTML = '';
+  liftRows.forEach((ex, i) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;';
+    card.innerHTML = `<div style="display:flex;gap:8px;align-items:center;"><input type="text" list="liftNames" class="ln" placeholder="種目名（例：スクワット）" style="flex:1;"><button type="button" class="ld" style="background:none;border:none;color:var(--text-dim);font-size:18px;">✕</button></div><div class="lh" style="font-size:11px;color:var(--text-dim);margin:6px 0;min-height:14px;"></div><div class="ls"></div><div style="display:flex;justify-content:space-between;align-items:center;"><button type="button" class="la" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font-size:12px;">＋セット</button><span class="lv" style="font-size:12px;color:var(--text-dim);"></span></div>`;
+    const nameIn = card.querySelector('.ln'), hint = card.querySelector('.lh'), vol = card.querySelector('.lv'), setsBox = card.querySelector('.ls');
+    nameIn.value = ex.name;
+    const refresh = () => { vol.textContent = '総量 ' + Math.round(liftVolume(ex.sets)) + 'kg'; const p = lastLift(ex.name); hint.textContent = p ? `前回 ${md(p.date)}：${p.text}` : ''; };
+    nameIn.addEventListener('input', () => { ex.name = nameIn.value; refresh(); });
+    ex.sets.forEach((st, j) => {
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;';
+      row.innerHTML = `<span style="width:18px;font-size:12px;color:var(--text-dim);">${j + 1}</span><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg"><span>×</span><input type="number" inputmode="numeric" min="0" placeholder="回"><button type="button" style="background:none;border:none;color:var(--text-dim);font-size:16px;padding:0 4px;">✕</button>`;
+      const [kgIn, repIn] = row.querySelectorAll('input'); kgIn.value = st.kg; repIn.value = st.reps;
+      kgIn.addEventListener('input', () => { st.kg = kgIn.value; refresh(); });
+      repIn.addEventListener('input', () => { st.reps = repIn.value; refresh(); });
+      row.querySelector('button').addEventListener('click', () => { ex.sets.splice(j, 1); if(!ex.sets.length) ex.sets.push({ kg:'', reps:'' }); sheetDirty = true; renderLifts(); });
+      setsBox.appendChild(row);
+    });
+    card.querySelector('.la').addEventListener('click', () => { const l = ex.sets[ex.sets.length - 1] || {}; ex.sets.push({ kg: l.kg || '', reps: l.reps || '' }); sheetDirty = true; renderLifts(); });
+    card.querySelector('.ld').addEventListener('click', () => { liftRows.splice(i, 1); if(!liftRows.length) liftRows.push(newLift()); sheetDirty = true; renderLifts(); });
+    refresh(); box.appendChild(card);
+  });
+}
+document.getElementById('addLiftBtn').addEventListener('click', () => { liftRows.push(newLift()); sheetDirty = true; renderLifts(); });
+
+function renderLiftSummary(){
+  const map = {}, from = daysAgoStr(6), today = todayStr();
+  let vol7 = 0, n7 = 0;
+  entries.forEach(e => {
+    if(e.planned || !e.lifts || !e.lifts.length) return;
+    if(e.date >= from && e.date <= today){ n7++; e.lifts.forEach(l => { vol7 += liftVolume(l.sets); }); }
+    e.lifts.forEach(l => {
+      const m = map[l.name] || (map[l.name] = { best:null, last:'', n:0 });
+      m.n++; if(e.date > m.last) m.last = e.date;
+      l.sets.forEach(x => {
+        if(x.kg > 0 && x.reps > 0){
+          const v = x.reps <= 1 ? x.kg : x.kg * (1 + x.reps / 30); // Epley式の推定1RM
+          if(!m.best || v > m.best.v) m.best = { kg:x.kg, reps:x.reps, v, date:e.date };
+        }
+      });
+    });
+  });
+  const el = document.getElementById('liftSummary');
+  const names = Object.keys(map).sort((a, b) => map[b].last.localeCompare(map[a].last));
+  if(!names.length){ el.innerHTML = '<div class="empty" style="padding:8px 0;">ウエイトの記録がありません</div>'; return; }
+  el.innerHTML = `<div class="comment-hint" style="margin-bottom:8px;">直近7日の総挙上量 ${Math.round(vol7)}kg（${n7}回）</div>` + names.map(n => {
+    const m = map[n];
+    return `<div class="day-row"><div class="mid-col" style="flex-direction:column;align-items:flex-start;gap:2px;"><span style="font-size:13px;font-weight:700;">${escapeHtml(n)}</span><span class="comment-hint" style="white-space:normal;">${m.best ? `最高 ${m.best.kg}kg×${m.best.reps}（推定1RM ${Math.round(m.best.v)}kg・${md(m.best.date)}）` : '重量の記録なし'}</span></div><div class="right-col" style="min-width:70px;">${m.n}回<span class="rpe">${md(m.last)}</span></div></div>`;
+  }).join('');
+}
+
+let distAuto = false, timeAuto = false, paceAuto = true, monthArgs = null;
+function numVal(id){ const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+function setPace(minPerKm){
+  const t = Math.round(minPerKm * 60);
+  document.getElementById('fPaceMin').value = Math.floor(t / 60);
+  document.getElementById('fPaceSec').value = t % 60;
+}
+function updatePaceLabel(){
+  const l = document.querySelector('#paceField label');
+  if(l) l.textContent = '平均ペース（分:秒/km）' + (paceAuto && document.getElementById('fPaceMin').value !== '' ? '・自動計算' : '');
+}
+function updateTreadVisibility(){
+  const show = currentCategory === 'Run' && selectedMenu && selectedMenu !== 'Off' && selectedMenu !== 'Race' && selectedSurface === 'トレッドミル';
+  document.getElementById('treadField').classList.toggle('hidden', !show);
+}
+function recalcAuto(){
+  if(currentCategory !== 'Run' || selectedMenu === 'Race' || selectedMenu === 'Off') return;
+  const sp = numVal('fTreadSpeed'), d = numVal('fDist'), t = numVal('fTimeMin');
+  if(selectedSurface === 'トレッドミル' && sp > 0){
+    if(paceAuto) setPace(60 / sp);
+    if(t > 0 && (d === 0 || distAuto)){ document.getElementById('fDist').value = Math.round(sp * t / 60 * 100) / 100; distAuto = true; }
+    else if(d > 0 && (t === 0 || timeAuto)){ document.getElementById('fTimeMin').value = Math.round(d / sp * 60); timeAuto = true; }
+  } else if(d > 0 && t > 0 && paceAuto) setPace(t / d);
+  updatePaceLabel();
+}
+function initAutoCalc(entry){
+  distAuto = false; timeAuto = false;
+  paceAuto = !(entry && (entry.paceMin != null || entry.paceSec != null));
+  updateTreadVisibility(); updatePaceLabel();
+}
+[['fDist','dist'],['fTimeMin','time'],['fPaceMin','pace'],['fPaceSec','pace'],['fTreadSpeed','speed']].forEach(([id, k]) => {
+  document.getElementById(id).addEventListener('input', () => {
+    if(k === 'dist') distAuto = false;
+    if(k === 'time') timeAuto = false;
+    if(k === 'pace') paceAuto = (document.getElementById('fPaceMin').value === '' && document.getElementById('fPaceSec').value === '');
+    recalcAuto();
+  });
+});
+document.getElementById('surfaceSelect').addEventListener('change', () => { updateTreadVisibility(); recalcAuto(); });
+document.getElementById('sbSeasonSelect').addEventListener('change', renderPbTable);
+
+function renderMonthSummary(){
+  const total = daysInMonth(viewYear, viewMonth), ym = `${viewYear}-${pad2(viewMonth + 1)}`;
+  const a = ym + '-01', b = `${ym}-${pad2(total)}`;
+  const pm = new Date(viewYear, viewMonth - 1, 1), py = pm.getFullYear(), pmo = pm.getMonth();
+  const pa = `${py}-${pad2(pmo + 1)}-01`, pb = `${py}-${pad2(pmo + 1)}-${pad2(daysInMonth(py, pmo))}`;
+  const cur = rangeStats(a, b), prev = rangeStats(pa, pb), diff = cur.km - prev.km, today = todayStr();
+  const inM = entries.filter(e => e.date >= a && e.date <= b), done = inM.filter(e => !e.planned);
+  const offDays = new Set(done.filter(e => e.menu === 'Off').map(e => e.date)).size;
+  const mins = done.reduce((v, e) => v + Number(e.timeMin || 0) + Number(e.upTime || 0) + Number(e.downTime || 0), 0);
+  const left = inM.filter(e => e.planned && e.date <= today).length;
+  const liftN = done.filter(e => e.lifts && e.lifts.length).length;
+  const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`;
+  const sec = (t, body) => `<div style="font-size:12px;color:var(--text-dim);margin:14px 0 6px;">${t}</div>${body}`;
+  let h = `<div class="dash" style="margin-bottom:0;">
+    <div class="dash-card"><div class="label">距離</div><div class="num">${cur.km.toFixed(1)}<span>km</span></div><div class="sub">${prev.km > 0 ? `前月比 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}km` : '&nbsp;'}</div></div>
+    <div class="dash-card"><div class="label">練習回数</div><div class="num">${cur.n}<span>回</span></div><div class="sub">${liftN ? 'ウエイト ' + liftN + '回' : '&nbsp;'}</div></div>
+    <div class="dash-card"><div class="label">運動時間</div><div class="num" style="font-size:18px;">${fmtMin(mins)}</div></div>
+    <div class="dash-card"><div class="label">Off日数</div><div class="num">${offDays}<span>日</span></div><div class="sub">${left ? '予定のまま ' + left + '件' : '&nbsp;'}</div></div></div>`;
+  const mk = 'm:' + ym, mr = plan.reviews[mk];
+  if(mr) h += sec('月の振り返り', `<div class="j-text" style="margin-top:0;">${escapeHtml(mr.text)}</div>`);
+  const phs = plan.phases.filter(p => p.start <= b && p.end >= a);
+  if(phs.length) h += sec('期分け', phs.map(p => {
+    const s0 = p.start > a ? p.start : a, e0 = p.end < b ? p.end : b, t = PHASES.find(x => x.name === p.type) || PHASES[0];
+    return `<div class="day-row"><div class="mid-col"><span class="menu-chip" style="background:${t.color};cursor:default;">${escapeHtml(p.type)}</span><span class="comment-hint">${md(s0)}〜${md(e0)}</span></div><div class="right-col" style="min-width:70px;">${rangeStats(s0, e0).km.toFixed(1)}km</div></div>`;
+  }).join(''));
+  const rr = done.filter(e => e.menu === 'Race' && (e.category || 'Run') === 'Run').sort((x, y) => x.date.localeCompare(y.date));
+  const up = (plan.races || []).filter(r => r.date >= a && r.date <= b && !rr.some(e => e.date === r.date));
+  if(rr.length || up.length) h += sec('レース', rr.map(e => `<div class="day-row"><div class="mid-col"><span class="comment-hint" style="color:var(--text);">${md(e.date)} ${escapeHtml(e.raceDistance || '')} ${escapeHtml(e.raceResultTime || '-')}${e.raceResultType ? ' (' + escapeHtml(e.raceResultType) + ')' : ''}${e.racePlace ? ' ' + escapeHtml(e.racePlace) + '位' : ''}</span></div></div>`).join('')
+    + up.map(r => `<div class="day-row"><div class="mid-col"><span class="comment-hint">🏁 ${md(r.date)} ${escapeHtml(r.name || 'レース')}${r.dist ? '（' + escapeHtml(r.dist) + '）' : ''}</span></div></div>`).join(''));
+  const revs = Object.entries(plan.reviews).filter(([k, v]) => !k.startsWith('m:') && v.end >= a && v.end <= b).sort((x, y) => x[1].end.localeCompare(y[1].end));
+  if(revs.length) h += sec('サイクル・期の振り返り', revs.map(([k, v]) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openReview('${k}', '${escapeHtml(v.title)}', '${v.start}', '${v.end}')"><div class="j-date" style="font-size:12px;">${escapeHtml(v.title)}（${md(v.start)}〜${md(v.end)}）</div><div class="j-text" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(v.text)}</div></div>`).join(''));
+  document.getElementById('monthSummary').innerHTML = h;
+  monthArgs = [mk, `${viewYear}年${viewMonth + 1}月`, a, b];
+  document.getElementById('monthReviewBtn').textContent = mr ? '月の振り返りを編集' : '月の振り返りを書く';
+}
+document.getElementById('monthReviewBtn').addEventListener('click', () => { if(monthArgs) openReview(...monthArgs); });
+
+(async function init(){
+  initView();
+  buildRpeGrid();
+  buildHrvGrid();
+  buildFatigueGrid();
+  await loadProfilesConfig();
+  await loadProfileData();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{ /* offline/sandbox environments may block this silently */ });
+  });
+}
+</script>
+</body>
+</html>
